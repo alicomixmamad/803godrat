@@ -8,17 +8,16 @@ from typing import List
 
 app = FastAPI()
 
-# ساخت پوشه آپلود اگر وجود نداشته باشد
 os.makedirs("uploads", exist_ok=True)
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 templates = Jinja2Templates(directory="templates")
 
-# وضعیت کلی بازی
 game_state = {
-    "status": "waiting",  # waiting, playing, upload_phase, scoring
+    "status": "waiting", 
     "letter": "",
     "time_left": 0,
     "players": {}, 
+    "messages": [] # اضافه شدن چت
 }
 
 class ConnectionManager:
@@ -41,7 +40,8 @@ class ConnectionManager:
             "players": [
                 {"id": pid, "name": p["name"], "submission": p["submission"], "score": p["score"]}
                 for pid, p in game_state["players"].items()
-            ]
+            ],
+            "messages": game_state["messages"]
         }
         for connection in self.active_connections:
             try:
@@ -65,7 +65,6 @@ async def websocket_endpoint(websocket: WebSocket):
     await manager.broadcast()
     try:
         while True:
-            # دریافت پیام‌های خالی از سمت کلاینت برای زنده نگه داشتن ارتباط
             await websocket.receive_text()
     except WebSocketDisconnect:
         manager.disconnect(websocket)
@@ -79,16 +78,11 @@ async def join_game(name: str = Form(...)):
 
 @app.post("/api/upload/{player_id}")
 async def upload_image(player_id: str, file: UploadFile = File(...)):
-    if player_id not in game_state["players"]:
-        return {"error": "Player not found"}
-    
+    if player_id not in game_state["players"]: return {"error": "Player not found"}
     file_extension = file.filename.split(".")[-1]
     file_name = f"{player_id}_{datetime.now().strftime('%H%M%S')}.{file_extension}"
     file_path = f"uploads/{file_name}"
-    
-    with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
-        
+    with open(file_path, "wb") as buffer: shutil.copyfileobj(file.file, buffer)
     game_state["players"][player_id]["submission"] = f"/uploads/{file_name}"
     await manager.broadcast()
     return {"status": "ok", "path": f"/uploads/{file_name}"}
@@ -98,13 +92,9 @@ async def start_round(letter: str = Form(...), time_in_seconds: int = Form(...))
     game_state["status"] = "playing"
     game_state["letter"] = letter
     game_state["time_left"] = time_in_seconds
-    
     for p in game_state["players"].values():
-        p["submission"] = None
-        p["score"] = 0
-        
+        p["submission"] = None; p["score"] = 0
     await manager.broadcast()
-    
     async def countdown():
         while game_state["time_left"] > 0:
             await asyncio.sleep(1)
@@ -112,15 +102,13 @@ async def start_round(letter: str = Form(...), time_in_seconds: int = Form(...))
             await manager.broadcast()
         game_state["status"] = "upload_phase"
         await manager.broadcast()
-    
     asyncio.create_task(countdown())
     return {"status": "started"}
 
 @app.post("/api/admin/score")
 async def submit_scores(scores: dict):
     for pid, score in scores.items():
-        if pid in game_state["players"]:
-            game_state["players"][pid]["score"] = int(score)
+        if pid in game_state["players"]: game_state["players"][pid]["score"] = int(score)
     game_state["status"] = "scoring"
     await manager.broadcast()
     return {"status": "ok"}
@@ -130,8 +118,7 @@ async def reset_game():
     game_state["status"] = "waiting"
     game_state["letter"] = ""
     game_state["time_left"] = 0
-    for p in game_state["players"].values():
-        p["submission"] = None
+    for p in game_state["players"].values(): p["submission"] = None
     await manager.broadcast()
     return {"status": "ok"}
 
