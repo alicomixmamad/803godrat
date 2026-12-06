@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request, Form, File, UploadFile
+from fastapi import FastAPI, Request, Form
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 import uvicorn, uuid, asyncio
@@ -7,14 +7,13 @@ from typing import List
 app = FastAPI()
 templates = Jinja2Templates(directory="templates")
 
-# لیست سوالات ثابت بازی
 QUESTIONS = [
     "نام", "شهرت", "شهر", "کشور", "حیوان", 
     "میوه", "رنگ", "ماشین", "غذا", "اشیا", "شغل"
 ]
 
 game_state = {
-    "status": "waiting",  # waiting, playing, upload_phase, scoring
+    "status": "waiting",  # waiting, playing, scoring
     "letter": "",
     "time_left": 0,
     "players": {}, 
@@ -44,7 +43,6 @@ async def get_state():
 @app.post("/api/join")
 async def join_game(name: str = Form(...)):
     player_id = str(uuid.uuid4())
-    # ساخت یک دیکشنری خالی برای پاسخ‌ها
     empty_answers = {q: "" for q in QUESTIONS}
     game_state["players"][player_id] = {"name": name, "answers": empty_answers, "score": 0}
     return {"player_id": player_id, "name": name}
@@ -61,7 +59,6 @@ async def start_round(letter: str = Form(...), time_in_seconds: int = Form(...))
     game_state["letter"] = letter
     game_state["time_left"] = time_in_seconds
     
-    # ریست کردن پاسخ‌ها برای دور جدید
     for p in game_state["players"].values():
         p["answers"] = {q: "" for q in QUESTIONS}
         p["score"] = 0
@@ -70,7 +67,8 @@ async def start_round(letter: str = Form(...), time_in_seconds: int = Form(...))
         while game_state["time_left"] > 0:
             await asyncio.sleep(1)
             game_state["time_left"] -= 1
-        game_state["status"] = "upload_phase"
+        # زمان تمام شد، برو به مرحله امتیازدهی
+        game_state["status"] = "scoring"
     
     asyncio.create_task(countdown())
     return {"status": "started"}
@@ -80,7 +78,6 @@ async def submit_scores(scores: dict):
     for pid, score in scores.items():
         if pid in game_state["players"]: 
             game_state["players"][pid]["score"] = int(score)
-    game_state["status"] = "scoring"
     return {"status": "ok"}
 
 @app.post("/api/admin/remove_player/{player_id}")
