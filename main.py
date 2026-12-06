@@ -49,13 +49,14 @@ class ConnectionManager:
 
 manager = ConnectionManager()
 
+# اصلاح روش ارسال صفحات HTML برای نسخه‌های جدید FastAPI
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
-    return templates.TemplateResponse("player.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="player.html", context={})
 
 @app.get("/admin", response_class=HTMLResponse)
 async def admin_page(request: Request):
-    return templates.TemplateResponse("admin.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="admin.html", context={})
 
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
@@ -133,5 +134,4 @@ async def reset_game():
     return {"status": "ok"}
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8000)
     uvicorn.run(app, host="0.0.0.0", port=8000)
