@@ -4,68 +4,81 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>پنل مدیریت ادمین</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.0.3/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <style>
-        body { font-family: Tahoma, sans-serif; background-color: #121212; color: #fff; padding: 20px; }
-        .container { max-width: 900px; margin: 0 auto; background: #1e1e1e; padding: 20px; border-radius: 12px; }
-        h1 { color: #ff9800; text-align: center; }
-        .section { background: #2a2a2a; padding: 15px; margin-bottom: 20px; border-radius: 8px; }
-        label { display: block; margin: 10px 0 5px; }
-        input, button { padding: 10px; font-size: 16px; border-radius: 8px; border: none; margin-bottom: 10px; }
-        button { background: #ff9800; color: #000; font-weight: bold; cursor: pointer; }
-        button:hover { background: #ffb74d; }
-        .score-input { width: 60px; display: inline-block; margin: 0 10px; }
+        * { box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; }
+        body { background: #12121c; color: #fff; padding: 20px; margin: 0; }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { color: #ff9800; text-align: center; text-shadow: 0 0 10px rgba(255,152,0,0.3); }
+        .section { background: #1e1e2f; padding: 25px; border-radius: 16px; margin-bottom: 25px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.05); }
+        label { display: block; margin: 10px 0 8px; color: #aaa; }
+        input { padding: 15px; font-size: 16px; border-radius: 10px; border: 1px solid #3a3a55; background: #12121c; color: #fff; width: 100%; margin-bottom: 15px; }
+        input:focus { border-color: #ff9800; outline: none; }
         
-        .player-card { background: #333; border-radius: 8px; padding: 15px; margin-bottom: 15px; border: 1px solid #444; }
-        .player-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #555; padding-bottom: 10px; margin-bottom: 10px; }
-        .player-header h3 { margin: 0; color: #4facfe; }
-        .remove-btn { background: #f44336; color: white; padding: 5px 10px; font-size: 14px; margin: 0; }
+        .btn-primary { width: 100%; padding: 15px; font-size: 18px; border-radius: 10px; border: none; background: linear-gradient(90deg, #ff9800, #ff5722); color: #12121c; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255,152,0,0.4); }
         
-        .answers-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-        .answer-item { background: #222; padding: 8px; border-radius: 4px; font-size: 14px; }
-        .answer-item strong { color: #ffeb3b; margin-left: 5px; }
+        .player-card { background: #1e1e2f; border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid #3a3a55; }
+        .player-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #3a3a55; padding-bottom: 15px; margin-bottom: 15px; }
+        .player-header h3 { margin: 0; color: #4facfe; font-size: 20px; }
         
-        .total-row { display: flex; justify-content: flex-end; align-items: center; margin-top: 10px; }
-        .total-row label { margin: 0 10px 0 0; font-weight: bold; }
+        .btn-remove { background: #f44336; color: white; padding: 8px 16px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-remove:hover { background: #d32f2f; }
+        
+        .answers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+        .answer-item { background: #12121c; padding: 10px 15px; border-radius: 8px; font-size: 15px; border-left: 3px solid #ff9800; }
+        .answer-item strong { color: #ffeb3b; margin-left: 8px; }
+        
+        .total-row { display: flex; justify-content: flex-end; align-items: center; margin-top: 15px; background: #12121c; padding: 10px; border-radius: 8px; }
+        .total-row label { margin: 0 15px 0 0; font-weight: bold; color: #4facfe; font-size: 18px; }
+        .score-input { width: 100px; padding: 10px; font-size: 18px; text-align: center; margin-bottom: 0; border-color: #4caf50; }
+        
+        .btn-submit { background: linear-gradient(90deg, #4caf50, #00e676); color: #12121c; margin-top: 20px; font-size: 20px; }
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>👑 پنل مدیریت ادمین</h1>
+        <h1>👑 پنل مدیریت</h1>
         
-        <div class="section">
-            <h3>تنظیمات شروع بازی</h3>
+        <div class="section" id="start-section">
+            <h3>تنظیمات دور جدید</h3>
             <label>حرف انتخابی:</label>
-            <input type="text" id="game-letter" maxlength="1">
+            <input type="text" id="game-letter" maxlength="1" style="text-align: center; font-size: 30px; font-weight: bold; color: #ffeb3b;">
             <label>زمان (ثانیه):</label>
-            <input type="number" id="game-time" value="60">
-            <button onclick="startGame()">شروع بازی</button>
+            <input type="number" id="game-time" value="90">
+            <button class="btn-primary" onclick="startGame()">شروع بازی و باز کردن آزمون</button>
         </div>
 
         <div class="section" id="scoring-section" style="display: none;">
-            <h3>بررسی پاسخ‌ها و امتیازدهی</h3>
+            <h3 style="color: #4caf50;">📝 پاسخ‌های دریافت شده</h3>
             <div id="scoring-container"></div>
-            <button onclick="submitScores()" style="margin-top: 15px; background: #4caf50; color: white; width: 100%;">ثبت نهایی امتیازات</button>
+            <button class="btn-primary btn-submit" onclick="submitScores()">ثبت نهایی امتیازات</button>
         </div>
 
-        <button onclick="resetGame()" style="background: #f44336; color: white; width: 100%;">ریست کامل بازی (حذف همه)</button>
+        <button onclick="resetGame()" style="background: #333; color: #ff5252; border: 1px solid #ff5252; width: 100%; padding: 15px; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 16px;">ریست کامل بازی (حذف همه و بازگشت به حالت اولیه)</button>
     </div>
 
     <script>
         let currentPlayers = [];
+        let currentQuestions = [];
         
-        // سیستم دریافت وضعیت
         setInterval(() => {
             fetch('/api/state').then(res => res.json()).then(state => {
                 currentPlayers = state.players;
+                currentQuestions = state.questions;
                 
-                if (state.status === 'upload_phase' || state.status === 'scoring') {
+                if (state.status === 'scoring') {
                     document.getElementById('scoring-section').style.display = 'block';
-                    // اگر تعداد بازیکنان تغییر کرد یا در حالت اولیه بودیم، پنل را بازسازی کن
+                    document.getElementById('start-section').style.display = 'none';
+                    
+                    // اگر تعداد افراد با کارت‌های رندر شده فرق کرد، بازسازی کن
                     if(document.getElementById('scoring-container').children.length !== state.players.length) {
                         renderScoringPanel(state.players, state.questions);
                     }
                 } else {
                     document.getElementById('scoring-section').style.display = 'none';
+                    document.getElementById('start-section').style.display = 'block';
                     document.getElementById('scoring-container').innerHTML = '';
                 }
             });
@@ -76,7 +89,8 @@
             const time = document.getElementById('game-time').value;
             if (!letter) return alert("لطفاً یک حرف وارد کنید");
             const formData = new FormData();
-            formData.append('letter', letter); formData.append('time_in_seconds', time);
+            formData.append('letter', letter); 
+            formData.append('time_in_seconds', time);
             fetch('/api/admin/start', { method: 'POST', body: formData });
         }
 
@@ -87,22 +101,22 @@
             players.forEach(p => {
                 let answersHtml = '';
                 questions.forEach(q => {
-                    const ans = p.answers[q] || "-";
+                    const ans = p.answers[q] || "<span style='color:#666;'>بی‌پاسخ</span>";
                     answersHtml += `<div class="answer-item"><strong>${q}:</strong> ${ans}</div>`;
                 });
 
                 container.innerHTML += `
                     <div class="player-card">
                         <div class="player-header">
-                            <h3>${p.name}</h3>
-                            <button class="remove-btn" onclick="removePlayer('${p.id}')">حذف بازیکن</button>
+                            <h3>👤 ${p.name}</h3>
+                            <button class="btn-remove" onclick="removePlayer('${p.id}')">❌ حذف</button>
                         </div>
                         <div class="answers-grid">
                             ${answersHtml}
                         </div>
                         <div class="total-row">
-                            <label>امتیاز کل:</label>
-                            <input type="number" class="score-input" id="score-${p.id}" placeholder="امتیاز" value="${p.score}">
+                            <label>امتیاز این دور:</label>
+                            <input type="number" class="score-input" id="score-${p.id}" value="${p.score}">
                         </div>
                     </div>
                 `;
@@ -110,10 +124,9 @@
         }
 
         function removePlayer(playerId) {
-            if(confirm("آیا از حذف این بازیکن مطمئنید؟")) {
+            if(confirm("این بازیکن حذف شود؟")) {
                 fetch(`/api/admin/remove_player/${playerId}`, { method: 'POST' }).then(() => {
-                    // رفرش فوری پنل برای اعمال تغییرات
-                    document.getElementById('scoring-container').innerHTML = '';
+                    document.getElementById('scoring-container').innerHTML = ''; // برای رفرش فوری
                 });
             }
         }
@@ -129,11 +142,11 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(scores)
-            }).then(() => alert("امتیازات ثبت شد."));
+            }).then(() => alert("امتیازات با موفقیت ثبت شد! آماده دور بعدی باشید."));
         }
 
         function resetGame() {
-            if(confirm("آیا مطمئنید؟ تمام داده‌ها پاک می‌شوند.")) {
+            if(confirm("مطمئنید؟ تمام بازیکنان و داده‌ها حذف می‌شوند.")) {
                 fetch('/api/admin/reset', { method: 'POST' });
                 document.getElementById('scoring-container').innerHTML = '';
             }
