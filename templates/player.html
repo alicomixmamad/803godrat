@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بازی اسم فامیل</title>
+    <style>
+        body { font-family: Tahoma; background: #1e1e2f; color: #fff; text-align: center; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: #2a2a40; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        h1 { color: #4facfe; }
+        .letter { font-size: 80px; color: #ffeb3b; font-weight: bold; margin: 20px 0; }
+        .timer { font-size: 40px; color: #ff5252; margin-bottom: 20px; }
+        input, button { padding: 10px; font-size: 16px; border-radius: 8px; border: none; margin: 5px; }
+        input[type="text"] { width: 70%; }
+        button { background: #4facfe; color: white; cursor: pointer; font-weight: bold; }
+        .hidden { display: none; }
+        .player-item { background: #3a3a55; padding: 10px; margin: 5px 0; border-radius: 8px; display: flex; justify-content: space-between; }
+        .gallery { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
+        .gallery img { width: 150px; height: 150px; object-fit: cover; border-radius: 8px; border: 2px solid #4facfe; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 بازی اسم فامیل</h1>
+        
+        <div id="login-section">
+            <input type="text" id="player-name" placeholder="نام خود را وارد کنید">
+            <button onclick="joinGame()">ورود به بازی</button>
+        </div>
+
+        <div id="waiting-section" class="hidden">
+            <h2>خوش آمدید <span id="display-name" style="color:#4facfe;"></span>!</h2>
+            <p>در انتظار شروع بازی توسط ادمین...</p>
+            <div class="players-list" style="margin-top: 20px; text-align: right;">
+                <h3>بازیکنان حاضر:</h3>
+                <div id="players-container"></div>
+            </div>
+        </div>
+
+        <div id="game-section" class="hidden">
+            <h2>حرف انتخابی:</h2>
+            <div class="letter" id="current-letter">-</div>
+            <div class="timer">⏱️ <span id="timer-display">0</span> ثانیه</div>
+        </div>
+
+        <div id="upload-section" class="hidden">
+            <h2>زمان تمام شد! ⏰</h2>
+            <p>عکس نوشته‌های خود را آپلود کنید:</p>
+            <input type="file" id="image-upload" accept="image/*">
+            <button onclick="uploadImage()">آپلود</button>
+            <p id="upload-status" style="color: #4facfe;"></p>
+        </div>
+
+        <div id="gallery-section" class="hidden">
+            <h2>نوشته‌های بازیکنان</h2>
+            <div class="gallery" id="gallery-container"></div>
+        </div>
+    </div>
+
+    <script>
+        let myId = null;
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
+
+        function joinGame() {
+            const name = document.getElementById('player-name').value;
+            if (!name) return alert("نام را وارد کنید");
+            const formData = new FormData(); formData.append('name', name);
+            fetch('/api/join', { method: 'POST', body: formData }).then(res => res.json()).then(data => {
+                myId = data.player_id;
+                document.getElementById('login-section').classList.add('hidden');
+                document.getElementById('display-name').innerText = data.name;
+                document.getElementById('waiting-section').classList.remove('hidden');
+            });
+        }
+
+        ws.onmessage = function(event) {
+            const state = JSON.parse(event.data);
+            document.getElementById('current-letter').innerText = state.letter;
+            document.getElementById('timer-display').innerText = state.time_left;
+
+            if (state.status === 'playing') {
+                document.getElementById('waiting-section').classList.add('hidden');
+                document.getElementById('game-section').classList.remove('hidden');
+                document.getElementById('upload-section').classList.add('hidden');
+                document.getElementById('gallery-section').classList.add('hidden');
+            } else if (state.status === 'upload_phase' || state.status === 'scoring') {
+                document.getElementById('waiting-section').classList.add('hidden');
+                document.getElementById('game-section').classList.add('hidden');
+                document.getElementById('upload-section').classList.remove('hidden');
+                document.getElementById('gallery-section').classList.remove('hidden');
+                const gallery = document.getElementById('gallery-container');
+                gallery.innerHTML = '';
+                state.players.forEach(p => {
+                    if (p.submission) {
+                        gallery.innerHTML += `<div><img src="${p.submission}"><div>${p.name}</div><div style="color: #ffeb3b;">امتیاز: ${p.score}</div></div>`;
+                    }
+                });
+            } else {
+                document.getElementById('waiting-section').classList.remove('hidden');
+                document.getElementById('game-section').classList.add('hidden');
+                document.getElementById('upload-section').classList.add('hidden');
+                document.getElementById('gallery-section').classList.add('hidden');
+            }
+
+            const playersContainer = document.getElementById('players-container');
+            playersContainer.innerHTML = '';
+            state.players.forEach(p => {
+                playersContainer.innerHTML += `<div class="player-item"><span>${p.name}</span> <span>${p.submission ? '✅' : '⏳'}</span></div>`;
+            });
+        };
+
+        function uploadImage() {
+            if (!myId) return alert("ابتدا وارد شوید");
+            const fileInput = document.getElementById('image-upload');
+            if (!fileInput.files.length) return alert("عکس انتخاب کنید");
+            const formData = new FormData(); formData.append('file', fileInput.files[0]);
+            fetch(`/api/upload/${myId}`, { method: 'POST', body: formData }).then(res => res.json()).then(data => {
+                if(data.status === 'ok') document.getElementById('upload-status').innerText = "✅ آپلود شد!";
+            });
+        }
+    </script>
+</body>
+</html>
