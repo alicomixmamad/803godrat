@@ -3,53 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>بازی اسم فامیل - بازیکن</title>
+    <title>بازی اسم فامیل</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.0.3/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <style>
-        body { font-family: Tahoma, sans-serif; background-color: #1e1e2f; color: #fff; text-align: center; padding: 20px; }
-        .container { max-width: 600px; margin: 0 auto; background: #2a2a40; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
-        h1 { color: #4facfe; }
-        .letter-display { font-size: 80px; color: #ffeb3b; font-weight: bold; margin: 20px 0; }
-        .timer { font-size: 40px; color: #ff5252; margin-bottom: 20px; }
-        input, button { padding: 10px 15px; font-size: 16px; border-radius: 8px; border: none; margin: 5px; outline: none; }
-        input[type="text"] { width: 70%; }
-        button { background: #4facfe; color: white; cursor: pointer; font-weight: bold; }
-        button:hover { background: #00f2fe; }
-        .hidden { display: none; }
-        .player-item { background: #3a3a55; padding: 10px; margin: 5px 0; border-radius: 8px; display: flex; justify-content: space-between; }
-        .answer-row { display: flex; margin-bottom: 8px; align-items: center; }
-        .answer-row label { width: 80px; text-align: right; margin-left: 10px; font-weight: bold; color: #ffeb3b; }
-        .answer-row input { flex-grow: 1; border-radius: 8px 0 0 8px; margin: 0; }
-        .answer-row button { margin: 0; border-radius: 0 8px 8px 0; background: #4caf50; padding: 10px 20px; }
-        .answer-row button:disabled { background: #555; cursor: not-allowed; }
-        .success-msg { color: #4caf50; font-size: 14px; margin-right: 10px; display: none; }
+        * { box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; }
+        body { background: linear-gradient(135deg, #1e1e2f, #12121c); color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .container { max-width: 600px; width: 100%; background: rgba(42, 42, 64, 0.8); backdrop-filter: blur(10px); padding: 30px; border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); }
+        h1, h2 { text-align: center; color: #4facfe; margin-top: 0; }
+        .header-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .letter-box { font-size: 60px; color: #ffeb3b; font-weight: bold; text-shadow: 0 0 15px rgba(255,235,59,0.6); }
+        .timer-box { font-size: 30px; color: #ff5252; font-weight: bold; background: rgba(255,82,82,0.1); padding: 5px 15px; border-radius: 8px; }
+        input[type="text"] { width: 100%; padding: 15px; font-size: 16px; border-radius: 12px; border: 2px solid #3a3a55; background: #1e1e2f; color: #fff; margin-bottom: 15px; transition: 0.3s; }
+        input[type="text"]:focus { border-color: #4facfe; outline: none; box-shadow: 0 0 10px rgba(79,172,254,0.3); }
+        button { width: 100%; padding: 15px; font-size: 18px; border-radius: 12px; border: none; background: linear-gradient(90deg, #4facfe, #00f2fe); color: #12121c; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(79,172,254,0.4); }
+        .hidden { display: none !important; }
+        .player-item { background: rgba(255,255,255,0.05); padding: 12px; margin: 8px 0; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #4facfe; }
+        
+        .answer-row { display: flex; margin-bottom: 12px; align-items: center; gap: 10px; }
+        .answer-row label { width: 60px; font-weight: bold; color: #ffeb3b; }
+        .answer-row input { flex-grow: 1; margin-bottom: 0; padding: 12px; }
+        .answer-row button { width: auto; padding: 10px 20px; font-size: 14px; border-radius: 8px; background: #4caf50; color: white; }
+        .answer-row button:disabled { background: #555; cursor: not-allowed; transform: none; box-shadow: none; }
+        .success-msg { color: #4caf50; font-size: 20px; display: none; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>🎮 بازی اسم فامیل</h1>
+        <h1>🎮 اسم فامیل</h1>
         
         <div id="login-section">
-            <input type="text" id="player-name" placeholder="نام خود را وارد کنید">
+            <p style="text-align: center; color: #aaa;">برای ورود نام خود را وارد کنید</p>
+            <input type="text" id="player-name" placeholder="نام شما...">
             <button onclick="joinGame()">ورود به بازی</button>
         </div>
 
         <div id="waiting-section" class="hidden">
-            <h2>خوش آمدید <span id="display-name" style="color:#4facfe;"></span>!</h2>
-            <div class="players-list" style="margin-top: 20px; text-align: right;">
-                <h3>بازیکنان حاضر:</h3>
-                <div id="players-container"></div>
-            </div>
+            <h2>خوش آمدی <span id="display-name" style="color:#4facfe;"></span>!</h2>
+            <p style="text-align: center; color: #aaa;">منتظر شروع بازی توسط ادمین باش...</p>
+            <div id="players-container"></div>
         </div>
 
         <div id="game-section" class="hidden">
-            <h2>حرف انتخابی:</h2>
-            <div class="letter-display" id="current-letter">-</div>
-            <div class="timer">⏱️ <span id="timer-display">0</span> ثانیه</div>
-        </div>
-
-        <div id="upload-section" class="hidden">
-            <h2>فرم پاسخ‌ها ✍️</h2>
-            <p>کلمات خود را وارد و تایید کنید:</p>
+            <div class="header-info">
+                <div class="letter-box" id="current-letter">-</div>
+                <div class="timer-box">⏱️ <span id="timer-display">0</span></div>
+            </div>
             <div id="form-container"></div>
         </div>
     </div>
@@ -57,31 +56,29 @@
     <script>
         let myId = null;
         let questions = [];
-        let localAnswers = {};
 
         function joinGame() {
             const name = document.getElementById('player-name').value;
-            if (!name) return alert("لطفاً نام خود را وارد کنید");
+            if (!name) return alert("نام را وارد کنید");
             const formData = new FormData(); formData.append('name', name);
             fetch('/api/join', { method: 'POST', body: formData }).then(res => res.json()).then(data => {
                 myId = data.player_id;
                 document.getElementById('login-section').classList.add('hidden');
                 document.getElementById('display-name').innerText = data.name;
                 document.getElementById('waiting-section').classList.remove('hidden');
-                buildForm();
             });
         }
 
         function buildForm() {
             const container = document.getElementById('form-container');
-            container.innerHTML = '';
+            if (container.children.length > 0) return; // اگر ساخته شده کاری نکن
             questions.forEach(q => {
                 container.innerHTML += `
                     <div class="answer-row">
                         <label>${q}:</label>
                         <input type="text" id="input-${q}" placeholder="پاسخ..." oninput="enableBtn('${q}')">
-                        <button id="btn-${q}" onclick="submitAnswer('${q}')" disabled>تایید</button>
-                        <span id="msg-${q}" class="success-msg">✔ ثبت شد</span>
+                        <button id="btn-${q}" onclick="submitAnswer('${q}')" disabled>ثبت</button>
+                        <span id="msg-${q}" class="success-msg">✔</span>
                     </div>
                 `;
             });
@@ -90,8 +87,7 @@
         function enableBtn(q) {
             const input = document.getElementById(`input-${q}`);
             const btn = document.getElementById(`btn-${q}`);
-            if (input.value.trim() !== "") btn.disabled = false;
-            else btn.disabled = true;
+            btn.disabled = input.value.trim() === "";
         }
 
         function submitAnswer(q) {
@@ -99,7 +95,6 @@
             const input = document.getElementById(`input-${q}`);
             const btn = document.getElementById(`btn-${q}`);
             const msg = document.getElementById(`msg-${q}`);
-            
             const formData = new FormData();
             formData.append('question', q);
             formData.append('answer', input.value);
@@ -107,11 +102,9 @@
             fetch(`/api/submit_answer/${myId}`, { method: 'POST', body: formData }).then(() => {
                 btn.disabled = true;
                 msg.style.display = 'inline';
-                setTimeout(() => msg.style.display = 'none', 2000);
             });
         }
 
-        // سیستم دریافت وضعیت
         setInterval(() => {
             fetch('/api/state').then(res => res.json()).then(state => {
                 questions = state.questions;
@@ -121,21 +114,21 @@
                 if (state.status === 'playing') {
                     document.getElementById('waiting-section').classList.add('hidden');
                     document.getElementById('game-section').classList.remove('hidden');
-                    document.getElementById('upload-section').classList.add('hidden');
-                } else if (state.status === 'upload_phase' || state.status === 'scoring') {
-                    document.getElementById('waiting-section').classList.add('hidden');
+                    buildForm(); // ساخت فرم در لحظه شروع
+                } else if (state.status === 'scoring') {
                     document.getElementById('game-section').classList.add('hidden');
-                    document.getElementById('upload-section').classList.remove('hidden');
+                    document.getElementById('waiting-section').classList.remove('hidden');
+                    document.getElementById('waiting-section').querySelector('p').innerText = "زمان تمام شد! منتظر اعلام نتایج باشید.";
                 } else {
                     if (myId) document.getElementById('waiting-section').classList.remove('hidden');
                     document.getElementById('game-section').classList.add('hidden');
-                    document.getElementById('upload-section').classList.add('hidden');
                 }
                 
+                // آپدیت لیست بازیکنان در صفحه انتظار
                 const playersContainer = document.getElementById('players-container');
                 playersContainer.innerHTML = '';
                 state.players.forEach(p => {
-                    playersContainer.innerHTML += `<div class="player-item"><span>${p.name}</span></div>`;
+                    playersContainer.innerHTML += `<div class="player-item"><span>${p.name}</span> <span>✅</span></div>`;
                 });
             });
         }, 2000);
