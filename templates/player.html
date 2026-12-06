@@ -13,19 +13,26 @@
         input, button { padding: 10px 15px; font-size: 16px; border-radius: 8px; border: none; margin: 5px; outline: none; }
         input[type="text"] { width: 70%; }
         button { background: #4facfe; color: white; cursor: pointer; font-weight: bold; }
+        button:hover { background: #00f2fe; }
         .hidden { display: none; }
         .player-item { background: #3a3a55; padding: 10px; margin: 5px 0; border-radius: 8px; display: flex; justify-content: space-between; }
-        .gallery { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
-        .gallery img { width: 150px; height: 150px; object-fit: cover; border-radius: 8px; border: 2px solid #4facfe; }
+        .answer-row { display: flex; margin-bottom: 8px; align-items: center; }
+        .answer-row label { width: 80px; text-align: right; margin-left: 10px; font-weight: bold; color: #ffeb3b; }
+        .answer-row input { flex-grow: 1; border-radius: 8px 0 0 8px; margin: 0; }
+        .answer-row button { margin: 0; border-radius: 0 8px 8px 0; background: #4caf50; padding: 10px 20px; }
+        .answer-row button:disabled { background: #555; cursor: not-allowed; }
+        .success-msg { color: #4caf50; font-size: 14px; margin-right: 10px; display: none; }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>🎮 بازی اسم فامیل</h1>
+        
         <div id="login-section">
             <input type="text" id="player-name" placeholder="نام خود را وارد کنید">
             <button onclick="joinGame()">ورود به بازی</button>
         </div>
+
         <div id="waiting-section" class="hidden">
             <h2>خوش آمدید <span id="display-name" style="color:#4facfe;"></span>!</h2>
             <div class="players-list" style="margin-top: 20px; text-align: right;">
@@ -33,25 +40,25 @@
                 <div id="players-container"></div>
             </div>
         </div>
+
         <div id="game-section" class="hidden">
             <h2>حرف انتخابی:</h2>
             <div class="letter-display" id="current-letter">-</div>
             <div class="timer">⏱️ <span id="timer-display">0</span> ثانیه</div>
         </div>
+
         <div id="upload-section" class="hidden">
-            <h2>زمان تمام شد! ⏰</h2>
-            <p>عکس نوشته‌های خود را آپلود کنید:</p>
-            <input type="file" id="image-upload" accept="image/*">
-            <button onclick="uploadImage()">آپلود</button>
-            <p id="upload-status" style="color: #4facfe;"></p>
-        </div>
-        <div id="gallery-section" class="hidden">
-            <h2>نوشته‌های بازیکنان</h2>
-            <div class="gallery" id="gallery-container"></div>
+            <h2>فرم پاسخ‌ها ✍️</h2>
+            <p>کلمات خود را وارد و تایید کنید:</p>
+            <div id="form-container"></div>
         </div>
     </div>
+
     <script>
         let myId = null;
+        let questions = [];
+        let localAnswers = {};
+
         function joinGame() {
             const name = document.getElementById('player-name').value;
             if (!name) return alert("لطفاً نام خود را وارد کنید");
@@ -61,12 +68,53 @@
                 document.getElementById('login-section').classList.add('hidden');
                 document.getElementById('display-name').innerText = data.name;
                 document.getElementById('waiting-section').classList.remove('hidden');
+                buildForm();
             });
         }
-        
-        // --- سیستم جدید Polling (هر 2 ثانیه) ---
+
+        function buildForm() {
+            const container = document.getElementById('form-container');
+            container.innerHTML = '';
+            questions.forEach(q => {
+                container.innerHTML += `
+                    <div class="answer-row">
+                        <label>${q}:</label>
+                        <input type="text" id="input-${q}" placeholder="پاسخ..." oninput="enableBtn('${q}')">
+                        <button id="btn-${q}" onclick="submitAnswer('${q}')" disabled>تایید</button>
+                        <span id="msg-${q}" class="success-msg">✔ ثبت شد</span>
+                    </div>
+                `;
+            });
+        }
+
+        function enableBtn(q) {
+            const input = document.getElementById(`input-${q}`);
+            const btn = document.getElementById(`btn-${q}`);
+            if (input.value.trim() !== "") btn.disabled = false;
+            else btn.disabled = true;
+        }
+
+        function submitAnswer(q) {
+            if (!myId) return;
+            const input = document.getElementById(`input-${q}`);
+            const btn = document.getElementById(`btn-${q}`);
+            const msg = document.getElementById(`msg-${q}`);
+            
+            const formData = new FormData();
+            formData.append('question', q);
+            formData.append('answer', input.value);
+
+            fetch(`/api/submit_answer/${myId}`, { method: 'POST', body: formData }).then(() => {
+                btn.disabled = true;
+                msg.style.display = 'inline';
+                setTimeout(() => msg.style.display = 'none', 2000);
+            });
+        }
+
+        // سیستم دریافت وضعیت
         setInterval(() => {
             fetch('/api/state').then(res => res.json()).then(state => {
+                questions = state.questions;
                 document.getElementById('current-letter').innerText = state.letter;
                 document.getElementById('timer-display').innerText = state.time_left;
                 
@@ -74,40 +122,23 @@
                     document.getElementById('waiting-section').classList.add('hidden');
                     document.getElementById('game-section').classList.remove('hidden');
                     document.getElementById('upload-section').classList.add('hidden');
-                    document.getElementById('gallery-section').classList.add('hidden');
                 } else if (state.status === 'upload_phase' || state.status === 'scoring') {
                     document.getElementById('waiting-section').classList.add('hidden');
                     document.getElementById('game-section').classList.add('hidden');
                     document.getElementById('upload-section').classList.remove('hidden');
-                    document.getElementById('gallery-section').classList.remove('hidden');
-                    const gallery = document.getElementById('gallery-container');
-                    gallery.innerHTML = '';
-                    state.players.forEach(p => {
-                        if (p.submission) gallery.innerHTML += `<div><img src="${p.submission}"><div>${p.name}</div><div style="color: #ffeb3b;">امتیاز: ${p.score}</div></div>`;
-                    });
                 } else {
                     if (myId) document.getElementById('waiting-section').classList.remove('hidden');
                     document.getElementById('game-section').classList.add('hidden');
                     document.getElementById('upload-section').classList.add('hidden');
-                    document.getElementById('gallery-section').classList.add('hidden');
                 }
+                
                 const playersContainer = document.getElementById('players-container');
                 playersContainer.innerHTML = '';
                 state.players.forEach(p => {
-                    playersContainer.innerHTML += `<div class="player-item"><span>${p.name}</span> <span>${p.submission ? '✅' : '⏳'}</span></div>`;
+                    playersContainer.innerHTML += `<div class="player-item"><span>${p.name}</span></div>`;
                 });
             });
-        }, 2000); // هر 2000 میلی‌ثانیه
-
-        function uploadImage() {
-            if (!myId) return alert("ابتدا وارد شوید");
-            const fileInput = document.getElementById('image-upload');
-            if (!fileInput.files.length) return alert("عکس انتخاب کنید");
-            const formData = new FormData(); formData.append('file', fileInput.files[0]);
-            fetch(`/api/upload/${myId}`, { method: 'POST', body: formData }).then(res => res.json()).then(data => {
-                if(data.status === 'ok') document.getElementById('upload-status').innerText = "✅ آپلود شد!";
-            });
-        }
+        }, 2000);
     </script>
 </body>
 </html>
