@@ -8,10 +8,12 @@ from typing import List
 
 app = FastAPI()
 
+# ساخت پوشه آپلود اگر وجود نداشته باشد
 os.makedirs("uploads", exist_ok=True)
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 templates = Jinja2Templates(directory="templates")
 
+# وضعیت کلی بازی
 game_state = {
     "status": "waiting",  # waiting, playing, upload_phase, scoring
     "letter": "",
@@ -49,7 +51,6 @@ class ConnectionManager:
 
 manager = ConnectionManager()
 
-# اصلاح روش ارسال صفحات HTML برای نسخه‌های جدید FastAPI
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
     return templates.TemplateResponse(request=request, name="player.html", context={})
@@ -64,6 +65,7 @@ async def websocket_endpoint(websocket: WebSocket):
     await manager.broadcast()
     try:
         while True:
+            # دریافت پیام‌های خالی از سمت کلاینت برای زنده نگه داشتن ارتباط
             await websocket.receive_text()
     except WebSocketDisconnect:
         manager.disconnect(websocket)
