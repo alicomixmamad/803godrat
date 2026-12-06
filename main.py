@@ -8,7 +8,6 @@ from typing import List
 
 app = FastAPI()
 
-# ساخت پوشه آپلود اگر وجود نداشته باشد
 os.makedirs("uploads", exist_ok=True)
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 templates = Jinja2Templates(directory="templates")
@@ -133,6 +132,6 @@ async def reset_game():
     await manager.broadcast()
     return {"status": "ok"}
 
-# این بخش برای اجرای محلی است
 if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=8000)
     uvicorn.run(app, host="0.0.0.0", port=8000)
