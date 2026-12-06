@@ -3,15 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>پنل ادمین</title>
+    <title>پنل مدیریت ادمین</title>
     <style>
-        body { font-family: Tahoma; background: #121212; color: #fff; padding: 20px; }
-        .container { max-width: 800px; margin: 0 auto; background: #1e1e1e; padding: 20px; border-radius: 12px; }
+        body { font-family: Tahoma, sans-serif; background-color: #121212; color: #fff; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; background: #1e1e1e; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
         h1 { color: #ff9800; text-align: center; }
         .section { background: #2a2a2a; padding: 15px; margin-bottom: 20px; border-radius: 8px; }
         label { display: block; margin: 10px 0 5px; }
         input, button { padding: 10px; font-size: 16px; border-radius: 8px; border: none; width: 100%; margin-bottom: 10px; }
         button { background: #ff9800; color: #000; font-weight: bold; cursor: pointer; }
+        button:hover { background: #ffb74d; }
         .score-input { width: 60px; display: inline-block; margin: 0 10px; }
         .player-row { display: flex; align-items: center; justify-content: space-between; padding: 10px; border-bottom: 1px solid #444; }
         .player-row img { width: 80px; height: 80px; object-fit: cover; border-radius: 4px; }
@@ -19,22 +20,26 @@
 </head>
 <body>
     <div class="container">
-        <h1>👑 پنل ادمین</h1>
+        <h1>👑 پنل مدیریت ادمین</h1>
+        
         <div class="section">
             <h3>تنظیمات شروع بازی</h3>
-            <label>حرف انتخابی:</label>
+            <label>حرف انتخابی (مثلاً: ب):</label>
             <input type="text" id="game-letter" maxlength="1">
             <label>زمان (ثانیه):</label>
             <input type="number" id="game-time" value="60">
             <button onclick="startGame()">شروع بازی</button>
         </div>
+
         <div class="section" id="scoring-section" style="display: none;">
             <h3>امتیازدهی به بازیکنان</h3>
             <div id="scoring-container"></div>
-            <button onclick="submitScores()" style="margin-top: 15px; background: #4caf50; color: white;">ثبت امتیازات</button>
+            <button onclick="submitScores()" style="margin-top: 15px; background: #4caf50; color: white;">ثبت امتیازات و پایان دور</button>
         </div>
-        <button onclick="resetGame()" style="background: #f44336; color: white;">ریست بازی</button>
+
+        <button onclick="resetGame()" style="background: #f44336; color: white;">ریست کامل بازی</button>
     </div>
+
     <script>
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
         const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
@@ -43,6 +48,7 @@
         ws.onmessage = function(event) {
             const state = JSON.parse(event.data);
             currentPlayers = state.players;
+            
             if (state.status === 'upload_phase' || state.status === 'scoring') {
                 document.getElementById('scoring-section').style.display = 'block';
                 renderScoringPanel(state.players);
@@ -54,9 +60,10 @@
         function startGame() {
             const letter = document.getElementById('game-letter').value;
             const time = document.getElementById('game-time').value;
-            if (!letter) return alert("حرف را وارد کنید");
+            if (!letter) return alert("لطفاً یک حرف وارد کنید");
             const formData = new FormData();
-            formData.append('letter', letter); formData.append('time_in_seconds', time);
+            formData.append('letter', letter);
+            formData.append('time_in_seconds', time);
             fetch('/api/admin/start', { method: 'POST', body: formData });
         }
 
@@ -65,7 +72,13 @@
             container.innerHTML = '';
             players.forEach(p => {
                 const imgHtml = p.submission ? `<img src="${p.submission}">` : `<div style="width:80px;height:80px;background:#444;display:flex;align-items:center;justify-content:center;">بدون عکس</div>`;
-                container.innerHTML += `<div class="player-row"><div>${imgHtml}</div><div style="flex-grow:1; padding: 0 15px;">${p.name}</div><input type="number" class="score-input" id="score-${p.id}" placeholder="امتیاز" value="${p.score}"></div>`;
+                container.innerHTML += `
+                    <div class="player-row">
+                        <div>${imgHtml}</div>
+                        <div style="flex-grow:1; padding: 0 15px;">${p.name}</div>
+                        <input type="number" class="score-input" id="score-${p.id}" placeholder="امتیاز" value="${p.score}">
+                    </div>
+                `;
             });
         }
 
@@ -75,11 +88,18 @@
                 const val = document.getElementById(`score-${p.id}`).value;
                 scores[p.id] = val ? parseInt(val) : 0;
             });
-            fetch('/api/admin/score', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(scores) }).then(() => alert("ثبت شد!"));
+
+            fetch('/api/admin/score', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(scores)
+            }).then(() => alert("امتیازات ثبت شد. می‌توانید بازی جدید را شروع کنید."));
         }
 
         function resetGame() {
-            if(confirm("مطمئنید؟ تمام داده‌ها پاک می‌شوند.")) fetch('/api/admin/reset', { method: 'POST' });
+            if(confirm("آیا مطمئنید؟ تمام داده‌ها پاک می‌شوند.")) {
+                fetch('/api/admin/reset', { method: 'POST' });
+            }
         }
     </script>
 </body>
