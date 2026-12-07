@@ -7,42 +7,44 @@
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.0.3/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <style>
         * { box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; }
-        body { background: linear-gradient(135deg, #1e1e2f, #12121c); color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
-        .container { max-width: 600px; width: 100%; background: rgba(42, 42, 64, 0.8); backdrop-filter: blur(10px); padding: 30px; border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); }
-        h1, h2 { text-align: center; color: #4facfe; margin-top: 0; }
-        .header-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .letter-box { font-size: 60px; color: #ffeb3b; font-weight: bold; text-shadow: 0 0 15px rgba(255,235,59,0.6); }
-        .timer-box { font-size: 30px; color: #ff5252; font-weight: bold; background: rgba(255,82,82,0.1); padding: 5px 15px; border-radius: 8px; }
-        input[type="text"] { width: 100%; padding: 15px; font-size: 16px; border-radius: 12px; border: 2px solid #3a3a55; background: #1e1e2f; color: #fff; margin-bottom: 15px; transition: 0.3s; }
-        input[type="text"]:focus { border-color: #4facfe; outline: none; box-shadow: 0 0 10px rgba(79,172,254,0.3); }
-        button { width: 100%; padding: 15px; font-size: 18px; border-radius: 12px; border: none; background: linear-gradient(90deg, #4facfe, #00f2fe); color: #12121c; font-weight: bold; cursor: pointer; transition: 0.3s; }
-        button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(79,172,254,0.4); }
+        body { background: radial-gradient(circle at top right, #2a2a40, #12121c); color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; overflow-x: hidden; }
+        .container { max-width: 600px; width: 100%; background: rgba(30, 30, 47, 0.7); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); padding: 30px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.1); animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        h1, h2 { text-align: center; color: #4facfe; margin-top: 0; text-shadow: 0 0 10px rgba(79,172,254,0.3); }
+        .header-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; }
+        .letter-box { font-size: 50px; color: #ffeb3b; font-weight: 900; text-shadow: 0 0 20px rgba(255,235,59,0.8); }
+        .timer-box { font-size: 30px; color: #ff5252; font-weight: bold; background: rgba(255,82,82,0.15); padding: 8px 20px; border-radius: 10px; border: 1px solid rgba(255,82,82,0.3); }
+        
+        input[type="text"] { width: 100%; padding: 15px; font-size: 16px; border-radius: 12px; border: 2px solid #3a3a55; background: rgba(18, 18, 28, 0.8); color: #fff; margin-bottom: 15px; transition: 0.3s; }
+        input[type="text"]:focus { border-color: #4facfe; outline: none; box-shadow: 0 0 15px rgba(79,172,254,0.4); background: #12121c; }
+        button { width: 100%; padding: 16px; font-size: 18px; border-radius: 12px; border: none; background: linear-gradient(135deg, #4facfe, #00f2fe); color: #12121c; font-weight: bold; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 15px rgba(79,172,254,0.3); }
+        button:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(79,172,254,0.5); }
         .hidden { display: none !important; }
-        .player-item { background: rgba(255,255,255,0.05); padding: 12px; margin: 8px 0; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #4facfe; }
+        
+        .player-item { background: rgba(255,255,255,0.05); padding: 12px 20px; margin: 8px 0; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #4facfe; transition: 0.3s; }
+        .player-item:hover { background: rgba(255,255,255,0.1); transform: translateX(-5px); }
         
         .answer-row { display: flex; margin-bottom: 12px; align-items: center; gap: 10px; }
         .answer-row label { width: 60px; font-weight: bold; color: #ffeb3b; }
         .answer-row input { flex-grow: 1; margin-bottom: 0; padding: 12px; }
         
-        /* نشانگر ذخیره خودکار */
         .save-indicator { font-size: 20px; width: 30px; text-align: center; color: #555; transition: 0.3s; }
         .save-indicator.saved { color: #4caf50; transform: scale(1.2); }
         .save-indicator.saving { color: #ff9800; animation: pulse 1s infinite; }
-
-        @keyframes pulse {
-            0% { opacity: 1; }
-            50% { opacity: 0.5; }
-            100% { opacity: 1; }
-        }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
 
         /* استایل جدول رتبه‌بندی */
-        .leaderboard-item { display: flex; justify-content: space-between; align-items: center; background: #1e1e2f; padding: 15px; margin-bottom: 10px; border-radius: 12px; border: 1px solid #3a3a55; }
-        .leaderboard-item.gold { border-color: #ffd700; background: rgba(255, 215, 0, 0.1); }
-        .leaderboard-item.silver { border-color: #c0c0c0; background: rgba(192, 192, 192, 0.1); }
-        .leaderboard-item.bronze { border-color: #cd7f32; background: rgba(205, 127, 50, 0.1); }
-        .rank { font-size: 24px; font-weight: bold; width: 40px; text-align: center; }
-        .player-name { flex-grow: 1; font-size: 18px; margin-right: 15px; }
-        .player-score { font-size: 24px; font-weight: bold; color: #4facfe; }
+        .leaderboard-item { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, rgba(30,30,47,0.8), rgba(42,42,64,0.8)); padding: 18px; margin-bottom: 12px; border-radius: 12px; border: 1px solid #3a3a55; transition: 0.3s; animation: slideIn 0.5s ease-out; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+        
+        .leaderboard-item.gold { border-color: #ffd700; background: linear-gradient(90deg, rgba(255, 215, 0, 0.2), rgba(30,30,47,0.8)); box-shadow: 0 0 15px rgba(255, 215, 0, 0.2); transform: scale(1.05); z-index: 1; }
+        .leaderboard-item.silver { border-color: #c0c0c0; background: linear-gradient(90deg, rgba(192, 192, 192, 0.2), rgba(30,30,47,0.8)); }
+        .leaderboard-item.bronze { border-color: #cd7f32; background: linear-gradient(90deg, rgba(205, 127, 50, 0.2), rgba(30,30,47,0.8)); }
+        
+        .rank { font-size: 28px; font-weight: bold; width: 50px; text-align: center; }
+        .player-name { flex-grow: 1; font-size: 18px; margin-right: 15px; font-weight: bold; }
+        .player-score { font-size: 26px; font-weight: 900; color: #4facfe; text-shadow: 0 0 10px rgba(79,172,254,0.4); }
     </style>
 </head>
 <body>
@@ -50,14 +52,14 @@
         <h1>🎮 اسم فامیل</h1>
         
         <div id="login-section">
-            <p style="text-align: center; color: #aaa;">برای ورود نام خود را وارد کنید</p>
+            <p style="text-align: center; color: #aaa; margin-bottom: 20px;">برای ورود نام خود را وارد کنید</p>
             <input type="text" id="player-name" placeholder="نام شما...">
             <button onclick="joinGame()">ورود به بازی</button>
         </div>
 
         <div id="waiting-section" class="hidden">
             <h2>خوش آمدی <span id="display-name" style="color:#4facfe;"></span>!</h2>
-            <p id="waiting-text" style="text-align: center; color: #aaa;">منتظر شروع بازی توسط ادمین باش...</p>
+            <p id="waiting-text" style="text-align: center; color: #aaa; margin-bottom: 20px;">منتظر شروع بازی توسط ادمین باش...</p>
             <div id="players-container"></div>
         </div>
 
@@ -71,7 +73,7 @@
         </div>
 
         <div id="results-section" class="hidden">
-            <h2>🏆 جدول امتیازات</h2>
+            <h2>🏆 جدول امتیازات کل</h2>
             <div id="leaderboard-container"></div>
         </div>
     </div>
@@ -79,7 +81,7 @@
     <script>
         let myId = null;
         let questions = [];
-        let saveTimers = {}; // برای مدیریت تاخیر در ارسال (Debounce)
+        let saveTimers = {};
 
         function joinGame() {
             const name = document.getElementById('player-name').value;
@@ -95,8 +97,7 @@
 
         function buildForm() {
             const container = document.getElementById('form-container');
-            if (container.children.length > 0) return; // اگر از قبل ساخته شده کاری نکن
-            
+            if (container.children.length > 0) return;
             questions.forEach(q => {
                 container.innerHTML += `
                     <div class="answer-row">
@@ -108,33 +109,25 @@
             });
         }
 
-        // این تابع با هر بار تایپ شدن اجرا می‌شود
         function handleTyping(q) {
             const indicator = document.getElementById(`indicator-${q}`);
-            indicator.className = "save-indicator saving"; // حالت در حال ذخیره
+            indicator.className = "save-indicator saving";
             indicator.innerText = "⏳";
 
-            // اگر کاربر هنوز دارد تایپ می‌کند، تایمر قبلی را کنسل کن
             if (saveTimers[q]) clearTimeout(saveTimers[q]);
-
-            // یک ثانیه صبر کن تا کاربر تایپش تمام شود، سپس بفرست
-            saveTimers[q] = setTimeout(() => {
-                sendAnswerToServer(q);
-            }, 800); 
+            saveTimers[q] = setTimeout(() => { sendAnswerToServer(q); }, 800); 
         }
 
         function sendAnswerToServer(q) {
             if (!myId) return;
             const input = document.getElementById(`input-${q}`);
             const indicator = document.getElementById(`indicator-${q}`);
-            const answer = input.value;
-
             const formData = new FormData();
             formData.append('question', q);
-            formData.append('answer', answer);
+            formData.append('answer', input.value);
 
             fetch(`/api/submit_answer/${myId}`, { method: 'POST', body: formData }).then(() => {
-                indicator.className = "save-indicator saved"; // حالت ذخیره شد
+                indicator.className = "save-indicator saved";
                 indicator.innerText = "✔️";
             });
         }
@@ -164,13 +157,13 @@
                     if (myId) document.getElementById('waiting-section').classList.remove('hidden');
                     document.getElementById('game-section').classList.add('hidden');
                     document.getElementById('results-section').classList.add('hidden');
-                    document.getElementById('waiting-text').innerText = "منتظر شروع بازی توسط ادمین باش...";
+                    document.getElementById('waiting-text').innerText = `دور ${state.round} - منتظر شروع بازی توسط ادمین باش...`;
                 }
                 
                 const playersContainer = document.getElementById('players-container');
                 playersContainer.innerHTML = '';
                 state.players.forEach(p => {
-                    playersContainer.innerHTML += `<div class="player-item"><span>${p.name}</span> <span>✅</span></div>`;
+                    playersContainer.innerHTML += `<div class="player-item"><span>${p.name}</span> <span style="color:#ffeb3b;">${p.total_score} امتیاز</span></div>`;
                 });
             });
         }, 2000);
@@ -178,7 +171,7 @@
         function renderLeaderboard(players) {
             const container = document.getElementById('leaderboard-container');
             container.innerHTML = '';
-            const sorted = [...players].sort((a, b) => b.score - a.score);
+            const sorted = [...players].sort((a, b) => b.total_score - a.total_score); // سورت بر اساس امتیاز کل
             
             sorted.forEach((p, index) => {
                 let rankClass = "";
@@ -191,8 +184,8 @@
                 container.innerHTML += `
                     <div class="leaderboard-item ${rankClass}">
                         <div class="rank">${rankIcon}</div>
-                        <div class="player-name">${p.name}</div>
-                        <div class="player-score">${p.score}</div>
+                        <div class="player-name">${p.name} <span style="font-size:12px; color:#aaa;">(دور: ${p.score})</span></div>
+                        <div class="player-score">${p.total_score}</div>
                     </div>
                 `;
             });
