@@ -7,99 +7,125 @@
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.0.3/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
+        /* متغیرهای تم (پیش‌فرض: بهار) */
         :root {
-            --bg-grad: radial-gradient(circle at top right, #2a2a40, #12121c);
-            --box-bg: rgba(30, 30, 47, 0.7);
-            --text-color: #fff;
-            --sub-text: #aaa;
-            --input-bg: rgba(18, 18, 28, 0.8);
-            --border-color: #3a3a55;
-        }
-        .light-mode {
-            --bg-grad: radial-gradient(circle at top right, #f0f4f8, #d9e2ec);
+            --bg-grad: linear-gradient(135deg, #a8e6cf, #dcedc1);
             --box-bg: rgba(255, 255, 255, 0.85);
-            --text-color: #12121c;
+            --text-color: #2b2b2b;
             --sub-text: #555;
-            --input-bg: #fff;
-            --border-color: #ccc;
+            --border-color: #81c784;
+            --accent: #4caf50;
+            --accent-text: #fff;
         }
+        
+        /* تم تابستان */
+        .theme-summer {
+            --bg-grad: linear-gradient(135deg, #ffd54f, #ffb300);
+            --box-bg: rgba(255, 255, 255, 0.9);
+            --text-color: #3e2723;
+            --border-color: #ff8f00;
+            --accent: #ff5722;
+        }
+        
+        /* تم پاییز */
+        .theme-autumn {
+            --bg-grad: linear-gradient(135deg, #ff8a65, #ffb74d);
+            --box-bg: rgba(40, 30, 20, 0.85);
+            --text-color: #fff;
+            --sub-text: #bbb;
+            --border-color: #d84315;
+            --accent: #ff9800;
+        }
+        
+        /* تم زمستان */
+        .theme-winter {
+            --bg-grad: linear-gradient(135deg, #81d4fa, #e1f5fe);
+            --box-bg: rgba(255, 255, 255, 0.85);
+            --text-color: #01579b;
+            --border-color: #4fc3f7;
+            --accent: #03a9f4;
+        }
+
         * { box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; }
-        body { background: var(--bg-grad); color: var(--text-color); margin: 0; padding: 20px; min-height: 100vh; display: flex; justify-content: center; transition: 0.3s; }
+        body { background: var(--bg-grad); color: var(--text-color); margin: 0; padding: 20px; min-height: 100vh; display: flex; justify-content: center; transition: background 1s ease, color 0.5s; overflow-x: hidden; }
         
-        .main-wrapper { display: flex; gap: 20px; max-width: 1200px; width: 100%; align-items: flex-start; }
-        .container { flex: 1; background: var(--box-bg); backdrop-filter: blur(15px); padding: 30px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); transition: 0.3s; }
+        /* انیمیشن پس‌زمینه */
+        .bg-animation { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; overflow: hidden; }
+        .particle { position: absolute; border-radius: 50%; opacity: 0.6; }
+        
+        .main-wrapper { display: flex; gap: 20px; max-width: 1200px; width: 100%; align-items: flex-start; z-index: 1; }
+        .container { flex: 1; background: var(--box-bg); backdrop-filter: blur(15px); padding: 30px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); transition: background 0.5s; }
         .sidebar { width: 320px; display: flex; flex-direction: column; gap: 20px; position: sticky; top: 20px; }
-        .side-box { background: var(--box-bg); backdrop-filter: blur(15px); padding: 20px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); transition: 0.3s; }
+        .side-box { background: var(--box-bg); backdrop-filter: blur(15px); padding: 20px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); transition: background 0.5s; }
         
-        h1, h2, h3 { text-align: center; color: #4facfe; margin-top: 0; }
+        h1, h2, h3 { text-align: center; color: var(--accent); margin-top: 0; }
         .header-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 15px; border-radius: 12px; }
-        .letter-box { font-size: 50px; color: #ffb300; font-weight: 900; text-shadow: 0 0 20px rgba(255,179,0,0.5); }
+        .letter-box { font-size: 50px; color: var(--accent); font-weight: 900; text-shadow: 0 0 20px rgba(0,0,0,0.2); }
         
-        /* نوار زمان گرافیکی */
-        .timer-bar-container { width: 100%; height: 12px; background: var(--input-bg); border-radius: 10px; margin-bottom: 20px; overflow: hidden; }
+        .timer-bar-container { width: 100%; height: 12px; background: rgba(0,0,0,0.1); border-radius: 10px; margin-bottom: 20px; overflow: hidden; }
         .timer-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #4caf50, #ffeb3b, #ff5252); transition: width 1s linear; border-radius: 10px; }
         
-        input[type="text"] { width: 100%; padding: 15px; font-size: 16px; border-radius: 12px; border: 2px solid var(--border-color); background: var(--input-bg); color: var(--text-color); margin-bottom: 15px; transition: 0.3s; }
-        button { width: 100%; padding: 16px; font-size: 18px; border-radius: 12px; border: none; background: linear-gradient(135deg, #4facfe, #00f2fe); color: #12121c; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        input[type="text"] { width: 100%; padding: 15px; font-size: 16px; border-radius: 12px; border: 2px solid var(--border-color); background: rgba(255,255,255,0.5); color: var(--text-color); margin-bottom: 15px; transition: 0.3s; }
+        button { width: 100%; padding: 16px; font-size: 18px; border-radius: 12px; border: none; background: var(--accent); color: var(--accent-text); font-weight: bold; cursor: pointer; transition: 0.3s; }
         .hidden { display: none !important; }
         
         .answer-row { display: flex; margin-bottom: 12px; align-items: center; gap: 10px; }
-        .answer-row label { width: 60px; font-weight: bold; color: #ffb300; }
-        .answer-row input { flex-grow: 1; margin-bottom: 0; padding: 12px; }
-        .save-indicator { font-size: 20px; width: 30px; text-align: center; color: #555; }
+        .answer-row label { width: 60px; font-weight: bold; color: var(--accent); }
+        .answer-row input { flex-grow: 1; margin-bottom: 0; padding: 12px; background: rgba(255,255,255,0.8); color: #333; }
+        .save-indicator { font-size: 20px; width: 30px; text-align: center; color: #777; }
         .save-indicator.saved { color: #4caf50; }
 
         /* چت */
-        .chat-messages { height: 200px; overflow-y: auto; background: rgba(0,0,0,0.1); border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 14px; }
+        .chat-messages { height: 200px; overflow-y: auto; background: rgba(0,0,0,0.05); border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 14px; }
         .chat-msg { margin-bottom: 8px; display: flex; gap: 8px; align-items: flex-start; }
         .chat-avatar { font-size: 18px; }
-        .chat-text { flex-grow: 1; }
-        .chat-text .sender { color: #ff9800; font-weight: bold; margin-left: 5px; }
+        .chat-text { flex-grow: 1; color: var(--text-color); }
+        .chat-text .sender { color: var(--accent); font-weight: bold; margin-left: 5px; }
         .chat-input { display: flex; gap: 5px; }
         .chat-input input { padding: 8px; margin-bottom: 0; font-size: 14px; }
         .chat-input button { width: auto; padding: 8px 15px; font-size: 14px; }
 
+        /* تالار مشاهیر */
+        .hall-of-fame { text-align: center; background: linear-gradient(45deg, #ffd700, #ff8f00); color: #333; padding: 15px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(255,215,0,0.4); }
+        .hall-of-fame h4 { margin: 0 0 5px 0; color: #333; font-size: 16px; }
+        .hall-of-fame .record { font-size: 20px; font-weight: bold; }
+
         /* انتخاب آواتار */
         .avatar-selector { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px; }
-        .avatar-option { font-size: 30px; padding: 10px; border-radius: 10px; cursor: pointer; background: var(--input-bg); border: 2px solid transparent; transition: 0.2s; }
-        .avatar-option:hover { transform: scale(1.1); }
-        .avatar-option.selected { border-color: #4facfe; background: rgba(79,172,254,0.2); }
+        .avatar-option { font-size: 30px; padding: 10px; border-radius: 10px; cursor: pointer; background: rgba(255,255,255,0.5); border: 2px solid transparent; transition: 0.2s; }
+        .avatar-option.selected { border-color: var(--accent); background: rgba(255,255,255,0.9); }
 
         /* جدول و نتایج */
-        .sidebar-item { display: flex; align-items: center; padding: 8px; border-bottom: 1px solid var(--border-color); }
-        .sidebar-item .avatar { font-size: 20px; margin-left: 10px; }
-        
+        .sidebar-item { display: flex; align-items: center; padding: 8px; border-bottom: 1px solid rgba(0,0,0,0.1); }
         .champion-card { background: linear-gradient(135deg, #ffd700, #ff8f00); color: #12121c; padding: 30px; border-radius: 20px; text-align: center; margin-bottom: 20px; }
         .champion-card .crown { font-size: 60px; display: block; }
-        .champion-card h1 { color: #12121c; font-size: 40px; margin: 10px 0; }
-        .leaderboard-item { display: flex; justify-content: space-between; align-items: center; background: var(--input-bg); padding: 15px; margin-bottom: 10px; border-radius: 12px; border: 1px solid var(--border-color); }
-        
-        .theme-toggle { position: fixed; bottom: 20px; left: 20px; width: 50px; height: 50px; border-radius: 50%; font-size: 24px; display: flex; justify-content: center; align-items: center; cursor: pointer; background: var(--box-bg); box-shadow: 0 4px 15px rgba(0,0,0,0.3); border: 1px solid var(--border-color); z-index: 100; }
+        .leaderboard-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.4); padding: 15px; margin-bottom: 10px; border-radius: 12px; border: 1px solid var(--border-color); }
 
-        @media (max-width: 800px) {
-            .main-wrapper { flex-direction: column; }
-            .sidebar { width: 100%; position: static; }
-        }
+        @media (max-width: 800px) { .main-wrapper { flex-direction: column; } .sidebar { width: 100%; position: static; } }
     </style>
 </head>
 <body>
-    <div class="theme-toggle" onclick="toggleTheme()" id="theme-icon">🌙</div>
+    <!-- پس‌زمینه متحرک -->
+    <div class="bg-animation" id="bg-animation"></div>
+
     <div class="main-wrapper">
         <div class="container">
             <h1>🎮 اسم فامیل</h1>
             
             <div id="login-section">
-                <p style="text-align:center; color:var(--sub-text);">یک آواتار انتخاب کن:</p>
-                <div class="avatar-selector" id="avatar-list">
-                    <!-- آواتارها با JS پر می‌شوند -->
-                </div>
+                <p style="text-align:center;">یک آواتار انتخاب کن:</p>
+                <div class="avatar-selector" id="avatar-list"></div>
                 <input type="text" id="player-name" placeholder="نام شما...">
                 <button onclick="joinGame()">ورود به بازی</button>
             </div>
 
             <div id="waiting-section" class="hidden">
-                <h2><span id="my-avatar"></span> خوش آمدی <span id="display-name" style="color:#4facfe;"></span>!</h2>
-                <p id="waiting-text" style="text-align: center; color: var(--sub-text);">منتظر شروع بازی توسط ادمین باش...</p>
+                <div class="hall-of-fame" id="hall-of-fame-box">
+                    <h4>🏆 رکورددار تاریخ بازی</h4>
+                    <div class="record" id="hall-of-fame-text">در حال بارگذاری...</div>
+                </div>
+                <h2><span id="my-avatar"></span> خوش آمدی <span id="display-name"></span>!</h2>
+                <p id="waiting-text" style="text-align: center;">منتظر شروع بازی توسط ادمین باش...</p>
             </div>
 
             <div id="game-section" class="hidden">
@@ -120,7 +146,7 @@
 
         <div class="sidebar">
             <div class="side-box">
-                <h3 style="color: #ff9800; margin-bottom: 15px;">💬 چت</h3>
+                <h3>💬 چت</h3>
                 <div class="chat-messages" id="chat-box"></div>
                 <div class="chat-input">
                     <input type="text" id="chat-input-field" placeholder="پیام..." onkeypress="if(event.key === 'Enter') sendChat()">
@@ -128,7 +154,7 @@
                 </div>
             </div>
             <div class="side-box">
-                <h3 style="color: #4caf50; margin-bottom: 15px;">📊 رتبه‌بندی</h3>
+                <h3>📊 رتبه‌بندی</h3>
                 <div id="sidebar-container"></div>
             </div>
         </div>
@@ -137,15 +163,13 @@
     <script>
         let myId = localStorage.getItem('esm_family_id');
         let myAvatar = localStorage.getItem('esm_family_avatar') || "👤";
+        let currentAvatar = myAvatar;
         let questions = [];
-        let saveTimers = {};
-        let hasConfettiFired = false;
         let maxTime = 90;
-        let currentAvatar = "👤";
-        
-        const avatars = ["👤", "🦊", "🦁", "🐯", "🐼", "🐸", "🐵", "🦉", "👽", "🤖", "👻", "🧙‍♂️"];
+        let hasConfettiFired = false;
+        let currentTheme = "";
 
-        // بارگذاری آواتارها
+        const avatars = ["👤", "🦊", "🦁", "🐯", "🐼", "🐸", "🐵", "🦉", "👽", "🤖", "👻", "🧙‍♂️"];
         avatars.forEach(av => {
             const div = document.createElement('div');
             div.className = 'avatar-option' + (av === myAvatar ? ' selected' : '');
@@ -156,17 +180,51 @@
                 currentAvatar = av;
             };
             document.getElementById('avatar-list').appendChild(div);
-            if(av === myAvatar) currentAvatar = av;
         });
 
-        // حالت شب و روز
-        function toggleTheme() {
-            document.body.classList.toggle('light-mode');
-            const isLight = document.body.classList.contains('light-mode');
-            document.getElementById('theme-icon').innerText = isLight ? '☀️' : '🌙';
-            localStorage.setItem('esm_family_theme', isLight ? 'light' : 'dark');
+        // مدیریت تم‌ها و افکت پس‌زمینه
+        function applyTheme(theme) {
+            if (currentTheme === theme) return;
+            currentTheme = theme;
+            document.body.className = `theme-${theme}`;
+            const bg = document.getElementById('bg-animation');
+            bg.innerHTML = '';
+            
+            if (theme === 'spring') {
+                // شکوفه‌های بهاری
+                for (let i = 0; i < 20; i++) createParticle(bg, '🌸', 'fall', 10, 20);
+            } else if (theme === 'summer') {
+                // خورشید و ستاره
+                for (let i = 0; i < 20; i++) createParticle(bg, '☀️', 'float', 15, 30);
+            } else if (theme === 'autumn') {
+                // برگ‌های پاییزی
+                for (let i = 0; i < 20; i++) createParticle(bg, '🍂', 'fall', 10, 25);
+            } else if (theme === 'winter') {
+                // دانه‌های برف
+                for (let i = 0; i < 30; i++) createParticle(bg, '❄️', 'fall-slow', 10, 20);
+            }
         }
-        if(localStorage.getItem('esm_family_theme') === 'light') toggleTheme();
+
+        function createParticle(container, emoji, animType, minSize, maxSize) {
+            const el = document.createElement('div');
+            el.className = 'particle';
+            el.innerText = emoji;
+            el.style.left = Math.random() * 100 + 'vw';
+            const size = Math.random() * (maxSize - minSize) + minSize;
+            el.style.fontSize = size + 'px';
+            el.style.animation = `${animType} ${Math.random() * 5 + 5}s linear infinite`;
+            el.style.animationDelay = `-${Math.random() * 10}s`;
+            container.appendChild(el);
+        }
+
+        // استایل‌های انیمیشن در جاوا اسکریپت تزریق می‌شوند
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes fall { 0% { transform: translateY(-10vh) rotate(0deg); } 100% { transform: translateY(110vh) rotate(360deg); } }
+            @keyframes fall-slow { 0% { transform: translateY(-10vh) translateX(0); } 100% { transform: translateY(110vh) translateX(50px); } }
+            @keyframes float { 0% { transform: translateY(100vh) translateX(0); } 100% { transform: translateY(-10vh) translateX(50px); } }
+        `;
+        document.head.appendChild(style);
 
         window.onload = () => {
             if (myId) {
@@ -221,8 +279,9 @@
             const indicator = document.getElementById(`indicator-${q}`);
             indicator.className = "save-indicator saving";
             indicator.innerText = "⏳";
-            if (saveTimers[q]) clearTimeout(saveTimers[q]);
-            saveTimers[q] = setTimeout(() => { sendAnswerToServer(q); }, 800); 
+            if (window.saveTimers && saveTimers[q]) clearTimeout(saveTimers[q]);
+            if(!window.saveTimers) window.saveTimers = {};
+            window.saveTimers[q] = setTimeout(() => { sendAnswerToServer(q); }, 800); 
         }
 
         function sendAnswerToServer(q) {
@@ -253,7 +312,13 @@
         setInterval(() => {
             fetch('/api/state').then(res => res.json()).then(state => {
                 questions = state.questions;
+                applyTheme(state.theme); // آپدیت تم
                 
+                // آپدیت تالار مشاهیر
+                if(state.hall_of_fame) {
+                    document.getElementById('hall-of-fame-text').innerText = `${state.hall_of_fame.name} با ${state.hall_of_fame.score} امتیاز`;
+                }
+
                 // آپدیت چت
                 const chatBox = document.getElementById('chat-box');
                 chatBox.innerHTML = '';
@@ -270,7 +335,6 @@
                 document.getElementById('current-letter').innerText = state.letter;
                 document.getElementById('timer-text').innerText = state.time_left + " ثانیه";
                 
-                // نوار زمان
                 if(state.status === 'playing') {
                     maxTime = maxTime < state.time_left ? state.time_left : maxTime;
                     const percentage = (state.time_left / maxTime) * 100;
@@ -319,9 +383,9 @@
                 container.innerHTML += `
                     <div class="sidebar-item">
                         <div style="font-weight:bold; color:#ffb300; width:25px;">${medal}</div>
-                        <div class="avatar">${p.avatar}</div>
+                        <div class="avatar" style="font-size:20px; margin-left:10px;">${p.avatar}</div>
                         <div style="flex-grow:1; color:var(--text-color); font-size:14px;">${p.name} ${p.id === myId ? '(شما)' : ''}</div>
-                        <div style="font-weight:bold; color:#4facfe;">${p.total_score}</div>
+                        <div style="font-weight:bold; color:var(--accent);">${p.total_score}</div>
                     </div>
                 `;
             });
@@ -347,7 +411,7 @@
                 let rankIcon = index + 2;
                 if (index === 0) rankIcon = "🥈";
                 else if (index === 1) rankIcon = "🥉";
-                listContainer.innerHTML += `<div class="leaderboard-item"><div style="font-size:24px; width:40px;">${rankIcon}</div><div style="font-size:20px;">${p.avatar}</div><div style="flex-grow:1; margin-right:15px; font-size:18px;">${p.name}</div><div style="font-size:22px; font-weight:bold; color:#4facfe;">${p.total_score}</div></div>`;
+                listContainer.innerHTML += `<div class="leaderboard-item"><div style="font-size:24px; width:40px;">${rankIcon}</div><div style="font-size:20px;">${p.avatar}</div><div style="flex-grow:1; margin-right:15px; font-size:18px;">${p.name}</div><div style="font-size:22px; font-weight:bold; color:var(--accent);">${p.total_score}</div></div>`;
             });
         }
     </script>
