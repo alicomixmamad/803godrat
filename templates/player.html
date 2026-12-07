@@ -23,9 +23,17 @@
         .answer-row { display: flex; margin-bottom: 12px; align-items: center; gap: 10px; }
         .answer-row label { width: 60px; font-weight: bold; color: #ffeb3b; }
         .answer-row input { flex-grow: 1; margin-bottom: 0; padding: 12px; }
-        .answer-row button { width: auto; padding: 10px 20px; font-size: 14px; border-radius: 8px; background: #4caf50; color: white; }
-        .answer-row button:disabled { background: #555; cursor: not-allowed; transform: none; box-shadow: none; }
-        .success-msg { color: #4caf50; font-size: 20px; display: none; }
+        
+        /* نشانگر ذخیره خودکار */
+        .save-indicator { font-size: 20px; width: 30px; text-align: center; color: #555; transition: 0.3s; }
+        .save-indicator.saved { color: #4caf50; transform: scale(1.2); }
+        .save-indicator.saving { color: #ff9800; animation: pulse 1s infinite; }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
 
         /* استایل جدول رتبه‌بندی */
         .leaderboard-item { display: flex; justify-content: space-between; align-items: center; background: #1e1e2f; padding: 15px; margin-bottom: 10px; border-radius: 12px; border: 1px solid #3a3a55; }
@@ -58,10 +66,10 @@
                 <div class="letter-box" id="current-letter">-</div>
                 <div class="timer-box">⏱️ <span id="timer-display">0</span></div>
             </div>
+            <p style="text-align: center; color: #4facfe; font-size: 14px; margin-bottom: 15px;">پاسخ‌ها به صورت خودکار ذخیره می‌شوند...</p>
             <div id="form-container"></div>
         </div>
 
-        <!-- بخش نمایش نتایج نهایی -->
         <div id="results-section" class="hidden">
             <h2>🏆 جدول امتیازات</h2>
             <div id="leaderboard-container"></div>
@@ -71,6 +79,7 @@
     <script>
         let myId = null;
         let questions = [];
+        let saveTimers = {}; // برای مدیریت تاخیر در ارسال (Debounce)
 
         function joinGame() {
             const name = document.getElementById('player-name').value;
@@ -86,37 +95,47 @@
 
         function buildForm() {
             const container = document.getElementById('form-container');
-            if (container.children.length > 0) return;
+            if (container.children.length > 0) return; // اگر از قبل ساخته شده کاری نکن
+            
             questions.forEach(q => {
                 container.innerHTML += `
                     <div class="answer-row">
                         <label>${q}:</label>
-                        <input type="text" id="input-${q}" placeholder="پاسخ..." oninput="enableBtn('${q}')">
-                        <button id="btn-${q}" onclick="submitAnswer('${q}')" disabled>ثبت</button>
-                        <span id="msg-${q}" class="success-msg">✔</span>
+                        <input type="text" id="input-${q}" placeholder="تایپ کنید..." oninput="handleTyping('${q}')">
+                        <span id="indicator-${q}" class="save-indicator">💾</span>
                     </div>
                 `;
             });
         }
 
-        function enableBtn(q) {
-            const input = document.getElementById(`input-${q}`);
-            const btn = document.getElementById(`btn-${q}`);
-            btn.disabled = input.value.trim() === "";
+        // این تابع با هر بار تایپ شدن اجرا می‌شود
+        function handleTyping(q) {
+            const indicator = document.getElementById(`indicator-${q}`);
+            indicator.className = "save-indicator saving"; // حالت در حال ذخیره
+            indicator.innerText = "⏳";
+
+            // اگر کاربر هنوز دارد تایپ می‌کند، تایمر قبلی را کنسل کن
+            if (saveTimers[q]) clearTimeout(saveTimers[q]);
+
+            // یک ثانیه صبر کن تا کاربر تایپش تمام شود، سپس بفرست
+            saveTimers[q] = setTimeout(() => {
+                sendAnswerToServer(q);
+            }, 800); 
         }
 
-        function submitAnswer(q) {
+        function sendAnswerToServer(q) {
             if (!myId) return;
             const input = document.getElementById(`input-${q}`);
-            const btn = document.getElementById(`btn-${q}`);
-            const msg = document.getElementById(`msg-${q}`);
+            const indicator = document.getElementById(`indicator-${q}`);
+            const answer = input.value;
+
             const formData = new FormData();
             formData.append('question', q);
-            formData.append('answer', input.value);
+            formData.append('answer', answer);
 
             fetch(`/api/submit_answer/${myId}`, { method: 'POST', body: formData }).then(() => {
-                btn.disabled = true;
-                msg.style.display = 'inline';
+                indicator.className = "save-indicator saved"; // حالت ذخیره شد
+                indicator.innerText = "✔️";
             });
         }
 
@@ -159,8 +178,6 @@
         function renderLeaderboard(players) {
             const container = document.getElementById('leaderboard-container');
             container.innerHTML = '';
-            
-            // مرتب‌سازی بازیکنان بر اساس امتیاز (نزولی)
             const sorted = [...players].sort((a, b) => b.score - a.score);
             
             sorted.forEach((p, index) => {
