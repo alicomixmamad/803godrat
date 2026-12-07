@@ -11,8 +11,15 @@ QUESTIONS = ["نام", "شهرت", "شهر", "کشور", "حیوان", "میوه
 PERSIAN_LETTERS = list("آابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی")
 
 game_state = {
-    "status": "waiting", "letter": "", "time_left": 0, "round": 1,
-    "players": {}, "messages": [], "muted_players": []
+    "status": "waiting", 
+    "letter": "",
+    "time_left": 0,
+    "round": 1,
+    "players": {}, 
+    "messages": [],
+    "muted_players": [],
+    "theme": "spring", # تم پیش‌فرض
+    "hall_of_fame": {"name": "-", "score": 0} # رکورد تاریخی
 }
 
 @app.get("/", response_class=HTMLResponse)
@@ -33,6 +40,8 @@ async def get_state():
         "questions": QUESTIONS,
         "messages": game_state["messages"],
         "muted_players": game_state["muted_players"],
+        "theme": game_state["theme"],
+        "hall_of_fame": game_state["hall_of_fame"],
         "players": [
             {"id": pid, "name": p["name"], "avatar": p["avatar"], "answers": p["answers"], "scores": p["scores"], "score": p["score"], "total_score": p["total_score"]}
             for pid, p in game_state["players"].items()
@@ -78,6 +87,11 @@ async def mute_player(player_id: str = Form(...)):
         game_state["muted_players"].append(player_id)
     else:
         game_state["muted_players"].remove(player_id)
+    return {"status": "ok"}
+
+@app.post("/api/admin/set_theme")
+async def set_theme(theme: str = Form(...)):
+    game_state["theme"] = theme
     return {"status": "ok"}
 
 @app.post("/api/submit_answer/{player_id}")
@@ -136,8 +150,12 @@ async def score_word(player_id: str = Form(...), question: str = Form(...), scor
 
 @app.post("/api/admin/finish_scoring")
 async def finish_scoring():
+    # آپدیت رکورد تاریخ (تالار مشاهیر)
     for p in game_state["players"].values():
         p["total_score"] += p["score"]
+        if p["total_score"] > game_state["hall_of_fame"]["score"]:
+            game_state["hall_of_fame"] = {"name": f"{p['avatar']} {p['name']}", "score": p["total_score"]}
+            
     game_state["status"] = "results"
     return {"status": "ok"}
 
@@ -164,26 +182,22 @@ async def reset_game():
     game_state["players"] = {}
     game_state["messages"] = []
     game_state["muted_players"] = []
+    game_state["hall_of_fame"] = {"name": "-", "score": 0}
     return {"status": "ok"}
 
 @app.get("/api/admin/export_csv")
 async def export_csv():
     output = io.StringIO()
-    output.write('\ufeff') # برای درست نمایش داده شدن فارسی در اکسل
+    output.write('\ufeff')
     writer = csv.writer(output)
-    
     header = ["رتبه", "نام", "آواتار", "امتیاز کل"]
-    for q in QUESTIONS:
-        header.append(f"پاسخ {q}")
+    for q in QUESTIONS: header.append(f"پاسخ {q}")
     writer.writerow(header)
-    
     sorted_players = sorted(game_state["players"].values(), key=lambda x: x["total_score"], reverse=True)
     for i, p in enumerate(sorted_players):
         row = [i+1, p["name"], p["avatar"], p["total_score"]]
-        for q in QUESTIONS:
-            row.append(p["answers"].get(q, ""))
+        for q in QUESTIONS: row.append(p["answers"].get(q, ""))
         writer.writerow(row)
-        
     output.seek(0)
     return StreamingResponse(iter([output.getvalue()]), media_type="text/csv", headers={"Content-Disposition": "attachment; filename=esm_family_results.csv"})
 
