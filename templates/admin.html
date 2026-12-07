@@ -8,7 +8,7 @@
     <style>
         * { box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; }
         body { background: #12121c; color: #fff; padding: 20px; margin: 0; }
-        .container { max-width: 900px; margin: 0 auto; }
+        .container { max-width: 1000px; margin: 0 auto; }
         h1 { color: #ff9800; text-align: center; text-shadow: 0 0 10px rgba(255,152,0,0.3); }
         .section { background: #1e1e2f; padding: 25px; border-radius: 16px; margin-bottom: 25px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.05); }
         label { display: block; margin: 10px 0 8px; color: #aaa; }
@@ -25,16 +25,21 @@
         .btn-remove { background: #f44336; color: white; padding: 8px 16px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; transition: 0.2s; }
         .btn-remove:hover { background: #d32f2f; }
         
-        .answers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-        .answer-item { background: #12121c; padding: 10px 15px; border-radius: 8px; font-size: 15px; border-left: 3px solid #ff9800; }
-        .answer-item strong { color: #ffeb3b; margin-left: 8px; }
+        .answers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
+        .answer-item { background: #12121c; padding: 12px; border-radius: 8px; border: 1px solid #3a3a55; display: flex; flex-direction: column; gap: 10px; }
+        .answer-text { font-size: 15px; }
+        .answer-text strong { color: #ffeb3b; margin-left: 5px; }
         
-        .total-row { display: flex; justify-content: flex-end; align-items: center; margin-top: 15px; background: #12121c; padding: 10px; border-radius: 8px; }
-        .total-row label { margin: 0 15px 0 0; font-weight: bold; color: #4facfe; font-size: 18px; }
-        .score-input { width: 100px; padding: 10px; font-size: 18px; text-align: center; margin-bottom: 0; border-color: #4caf50; }
+        .score-buttons { display: flex; gap: 5px; }
+        .score-btn { flex: 1; padding: 8px; border-radius: 6px; border: none; cursor: pointer; font-weight: bold; font-size: 14px; transition: 0.2s; }
+        .score-btn-0 { background: #444; color: white; }
+        .score-btn-5 { background: #ff9800; color: #12121c; }
+        .score-btn-10 { background: #4caf50; color: white; }
+        .score-btn.active { box-shadow: 0 0 0 2px #fff inset; transform: scale(0.95); }
+        
+        .total-display { font-size: 20px; font-weight: bold; color: #4caf50; margin-top: 15px; text-align: left; padding-top: 15px; border-top: 1px dashed #444; }
         
         .btn-submit { background: linear-gradient(90deg, #4caf50, #00e676); color: #12121c; margin-top: 20px; font-size: 20px; }
-        .hidden { display: none !important; }
     </style>
 </head>
 <body>
@@ -51,17 +56,20 @@
         </div>
 
         <div class="section" id="scoring-section" style="display: none;">
-            <h3 style="color: #4caf50;">📝 پاسخ‌های دریافت شده</h3>
+            <h3 style="color: #4caf50;">📝 امتیازدهی با کلیک</h3>
+            <p style="color: #aaa; margin-bottom: 20px;">برای هر کلمه یکی از دکمه‌های ۰، ۵ یا ۱۰ را انتخاب کنید. مجموع به صورت خودکار حساب می‌شود.</p>
             <div id="scoring-container"></div>
-            <button class="btn-primary btn-submit" onclick="submitScores()">ثبت نهایی امتیازات</button>
+            <button class="btn-primary btn-submit" onclick="finishScoring()">پایان امتیازدهی و نمایش جدول رتبه‌ها</button>
         </div>
 
-        <button onclick="resetGame()" style="background: #333; color: #ff5252; border: 1px solid #ff5252; width: 100%; padding: 15px; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 16px;">ریست کامل بازی (حذف همه و بازگشت به حالت اولیه)</button>
+        <button onclick="resetGame()" style="background: #333; color: #ff5252; border: 1px solid #ff5252; width: 100%; padding: 15px; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 16px;">ریست کامل بازی</button>
     </div>
 
     <script>
         let currentPlayers = [];
         let currentQuestions = [];
+        // ذخیره امتیازهای انتخاب شده در سمت کلاینت برای جلوگیری از رفرش شدن UI
+        let localScores = {}; 
         
         setInterval(() => {
             fetch('/api/state').then(res => res.json()).then(state => {
@@ -72,7 +80,7 @@
                     document.getElementById('scoring-section').style.display = 'block';
                     document.getElementById('start-section').style.display = 'none';
                     
-                    // اگر تعداد افراد با کارت‌های رندر شده فرق کرد، بازسازی کن
+                    // اگر پنل خالی است، برای اولین بار رندر کن
                     if(document.getElementById('scoring-container').children.length !== state.players.length) {
                         renderScoringPanel(state.players, state.questions);
                     }
@@ -80,6 +88,7 @@
                     document.getElementById('scoring-section').style.display = 'none';
                     document.getElementById('start-section').style.display = 'block';
                     document.getElementById('scoring-container').innerHTML = '';
+                    localScores = {}; // ریست کردن
                 }
             });
         }, 2000);
@@ -100,49 +109,79 @@
             
             players.forEach(p => {
                 let answersHtml = '';
+                
                 questions.forEach(q => {
                     const ans = p.answers[q] || "<span style='color:#666;'>بی‌پاسخ</span>";
-                    answersHtml += `<div class="answer-item"><strong>${q}:</strong> ${ans}</div>`;
+                    // دریافت امتیاز ذخیره شده قبلی (اگر وجود داشته باشد)
+                    const currentScore = p.scores && p.scores[q] ? p.scores[q] : 0;
+                    
+                    // تعیین کلاس فعال
+                    const active0 = currentScore === 0 ? 'active' : '';
+                    const active5 = currentScore === 5 ? 'active' : '';
+                    const active10 = currentScore === 10 ? 'active' : '';
+
+                    answersHtml += `
+                        <div class="answer-item">
+                            <div class="answer-text"><strong>${q}:</strong> ${ans}</div>
+                            <div class="score-buttons">
+                                <button class="score-btn score-btn-0 ${active0}" onclick="setScore('${p.id}', '${q}', 0, this)">۰</button>
+                                <button class="score-btn score-btn-5 ${active5}" onclick="setScore('${p.id}', '${q}', 5, this)">۵</button>
+                                <button class="score-btn score-btn-10 ${active10}" onclick="setScore('${p.id}', '${q}', 10, this)">۱۰</button>
+                            </div>
+                        </div>
+                    `;
                 });
 
                 container.innerHTML += `
-                    <div class="player-card">
+                    <div class="player-card" id="card-${p.id}">
                         <div class="player-header">
                             <h3>👤 ${p.name}</h3>
-                            <button class="btn-remove" onclick="removePlayer('${p.id}')">❌ حذف</button>
+                            <button class="btn-remove" onclick="removePlayer('${p.id}')">❌ حذف بازیکن</button>
                         </div>
                         <div class="answers-grid">
                             ${answersHtml}
                         </div>
-                        <div class="total-row">
-                            <label>امتیاز این دور:</label>
-                            <input type="number" class="score-input" id="score-${p.id}" value="${p.score}">
-                        </div>
+                        <div class="total-display" id="total-${p.id}">مجموع: ${p.score} امتیاز</div>
                     </div>
                 `;
             });
         }
 
+        function setScore(playerId, question, score, btnElement) {
+            // آپدیت ظاهر دکمه‌ها
+            const btnContainer = btnElement.parentElement;
+            btnContainer.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+            btnElement.classList.add('active');
+
+            // ارسال به سرور
+            const formData = new FormData();
+            formData.append('player_id', playerId);
+            formData.append('question', question);
+            formData.append('score', score);
+            
+            fetch('/api/admin/score_word', { method: 'POST', body: formData })
+                .then(res => res.json())
+                .then(() => {
+                    // گرفتن مجموع جدید برای آپدیت لحظه‌ای
+                    fetch('/api/state').then(res => res.json()).then(state => {
+                        const p = state.players.find(x => x.id === playerId);
+                        if (p) document.getElementById(`total-${playerId}`).innerText = `مجموع: ${p.score} امتیاز`;
+                    });
+                });
+        }
+
         function removePlayer(playerId) {
             if(confirm("این بازیکن حذف شود؟")) {
                 fetch(`/api/admin/remove_player/${playerId}`, { method: 'POST' }).then(() => {
-                    document.getElementById('scoring-container').innerHTML = ''; // برای رفرش فوری
+                    document.getElementById('scoring-container').innerHTML = ''; // رفرش فوری
                 });
             }
         }
 
-        function submitScores() {
-            const scores = {};
-            currentPlayers.forEach(p => {
-                const val = document.getElementById(`score-${p.id}`).value;
-                scores[p.id] = val ? parseInt(val) : 0;
+        function finishScoring() {
+            fetch('/api/admin/finish_scoring', { method: 'POST' }).then(() => {
+                alert("امتیازات ثبت شد و جدول رتبه‌بندی برای همه بازیکنان نمایش داده شد.");
             });
-
-            fetch('/api/admin/score', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(scores)
-            }).then(() => alert("امتیازات با موفقیت ثبت شد! آماده دور بعدی باشید."));
         }
 
         function resetGame() {
