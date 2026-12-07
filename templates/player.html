@@ -7,52 +7,27 @@
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.0.3/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
-        /* متغیرهای تم (پیش‌فرض: بهار) */
-        :root {
-            --bg-grad: linear-gradient(135deg, #a8e6cf, #dcedc1);
-            --box-bg: rgba(255, 255, 255, 0.85);
-            --text-color: #2b2b2b;
-            --sub-text: #555;
-            --border-color: #81c784;
-            --accent: #4caf50;
-            --accent-text: #fff;
-        }
+        /* تم‌های فصلی و مناسبتی */
+        :root, .theme-spring { --bg-grad: linear-gradient(135deg, #a8e6cf, #dcedc1); --box-bg: rgba(255, 255, 255, 0.85); --text-color: #2b2b2b; --sub-text: #555; --border-color: #81c784; --accent: #4caf50; --accent-text: #fff; }
+        .theme-summer { --bg-grad: linear-gradient(135deg, #ffd54f, #ffb300); --box-bg: rgba(255, 255, 255, 0.9); --text-color: #3e2723; --border-color: #ff8f00; --accent: #ff5722; }
+        .theme-autumn { --bg-grad: linear-gradient(135deg, #ff8a65, #ffb74d); --box-bg: rgba(40, 30, 20, 0.85); --text-color: #fff; --sub-text: #bbb; --border-color: #d84315; --accent: #ff9800; }
+        .theme-winter { --bg-grad: linear-gradient(135deg, #81d4fa, #e1f5fe); --box-bg: rgba(255, 255, 255, 0.85); --text-color: #01579b; --border-color: #4fc3f7; --accent: #03a9f4; }
         
-        /* تم تابستان */
-        .theme-summer {
-            --bg-grad: linear-gradient(135deg, #ffd54f, #ffb300);
-            --box-bg: rgba(255, 255, 255, 0.9);
-            --text-color: #3e2723;
-            --border-color: #ff8f00;
-            --accent: #ff5722;
-        }
-        
-        /* تم پاییز */
-        .theme-autumn {
-            --bg-grad: linear-gradient(135deg, #ff8a65, #ffb74d);
-            --box-bg: rgba(40, 30, 20, 0.85);
-            --text-color: #fff;
-            --sub-text: #bbb;
-            --border-color: #d84315;
-            --accent: #ff9800;
-        }
-        
-        /* تم زمستان */
-        .theme-winter {
-            --bg-grad: linear-gradient(135deg, #81d4fa, #e1f5fe);
-            --box-bg: rgba(255, 255, 255, 0.85);
-            --text-color: #01579b;
-            --border-color: #4fc3f7;
-            --accent: #03a9f4;
-        }
+        .theme-nowruz { --bg-grad: linear-gradient(135deg, #81c784, #fff59d, #f48fb1); --box-bg: rgba(255, 255, 255, 0.9); --text-color: #1b5e20; --border-color: #66bb6a; --accent: #2e7d32; --accent-text: #fff; }
+        .theme-christmas { --bg-grad: linear-gradient(135deg, #b71c1c, #1b5e20); --box-bg: rgba(255, 255, 255, 0.9); --text-color: #b71c1c; --border-color: #e53935; --accent: #c62828; --accent-text: #fff; }
+        .theme-halloween { --bg-grad: linear-gradient(135deg, #212121, #4a148c); --box-bg: rgba(40, 40, 40, 0.85); --text-color: #ff9800; --sub-text: #aaa; --border-color: #ff6f00; --accent: #ff5722; --accent-text: #fff; }
+        .theme-yalda { --bg-grad: linear-gradient(135deg, #1a237e, #004d40, #b71c1c); --box-bg: rgba(20, 20, 30, 0.85); --text-color: #fff; --sub-text: #ccc; --border-color: #d32f2f; --accent: #f44336; --accent-text: #fff; }
+        .theme-chaharshanbe { --bg-grad: linear-gradient(135deg, #ff5722, #ffc107); --box-bg: rgba(255, 255, 255, 0.85); --text-color: #bf360c; --border-color: #ff9800; --accent: #e64a19; --accent-text: #fff; }
+        .theme-sizdah { --bg-grad: linear-gradient(135deg, #4fc3f7, #aed581); --box-bg: rgba(255, 255, 255, 0.85); --text-color: #01579b; --border-color: #29b6f6; --accent: #0288d1; --accent-text: #fff; }
+        .theme-eid { --bg-grad: linear-gradient(135deg, #009688, #ffd700); --box-bg: rgba(255, 255, 255, 0.9); --text-color: #004d40; --border-color: #26a69a; --accent: #00796b; --accent-text: #fff; }
+        .theme-mehregan { --bg-grad: linear-gradient(135deg, #bf360c, #ffb300); --box-bg: rgba(50, 30, 20, 0.85); --text-color: #fff; --border-color: #e64a19; --accent: #ff6f00; }
 
         * { box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; }
         body { background: var(--bg-grad); color: var(--text-color); margin: 0; padding: 20px; min-height: 100vh; display: flex; justify-content: center; transition: background 1s ease, color 0.5s; overflow-x: hidden; }
         
-        /* انیمیشن پس‌زمینه */
         .bg-animation { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; overflow: hidden; }
-        .particle { position: absolute; border-radius: 50%; opacity: 0.6; }
-        
+        .particle { position: absolute; border-radius: 50%; opacity: 0.7; }
+
         .main-wrapper { display: flex; gap: 20px; max-width: 1200px; width: 100%; align-items: flex-start; z-index: 1; }
         .container { flex: 1; background: var(--box-bg); backdrop-filter: blur(15px); padding: 30px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); transition: background 0.5s; }
         .sidebar { width: 320px; display: flex; flex-direction: column; gap: 20px; position: sticky; top: 20px; }
@@ -75,7 +50,6 @@
         .save-indicator { font-size: 20px; width: 30px; text-align: center; color: #777; }
         .save-indicator.saved { color: #4caf50; }
 
-        /* چت */
         .chat-messages { height: 200px; overflow-y: auto; background: rgba(0,0,0,0.05); border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 14px; }
         .chat-msg { margin-bottom: 8px; display: flex; gap: 8px; align-items: flex-start; }
         .chat-avatar { font-size: 18px; }
@@ -85,17 +59,14 @@
         .chat-input input { padding: 8px; margin-bottom: 0; font-size: 14px; }
         .chat-input button { width: auto; padding: 8px 15px; font-size: 14px; }
 
-        /* تالار مشاهیر */
         .hall-of-fame { text-align: center; background: linear-gradient(45deg, #ffd700, #ff8f00); color: #333; padding: 15px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(255,215,0,0.4); }
         .hall-of-fame h4 { margin: 0 0 5px 0; color: #333; font-size: 16px; }
         .hall-of-fame .record { font-size: 20px; font-weight: bold; }
 
-        /* انتخاب آواتار */
         .avatar-selector { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px; }
         .avatar-option { font-size: 30px; padding: 10px; border-radius: 10px; cursor: pointer; background: rgba(255,255,255,0.5); border: 2px solid transparent; transition: 0.2s; }
         .avatar-option.selected { border-color: var(--accent); background: rgba(255,255,255,0.9); }
 
-        /* جدول و نتایج */
         .sidebar-item { display: flex; align-items: center; padding: 8px; border-bottom: 1px solid rgba(0,0,0,0.1); }
         .champion-card { background: linear-gradient(135deg, #ffd700, #ff8f00); color: #12121c; padding: 30px; border-radius: 20px; text-align: center; margin-bottom: 20px; }
         .champion-card .crown { font-size: 60px; display: block; }
@@ -105,7 +76,6 @@
     </style>
 </head>
 <body>
-    <!-- پس‌زمینه متحرک -->
     <div class="bg-animation" id="bg-animation"></div>
 
     <div class="main-wrapper">
@@ -182,7 +152,7 @@
             document.getElementById('avatar-list').appendChild(div);
         });
 
-        // مدیریت تم‌ها و افکت پس‌زمینه
+        // مدیریت تم‌ها و افکت پس‌زمینه (کد جدید برای 13 تم)
         function applyTheme(theme) {
             if (currentTheme === theme) return;
             currentTheme = theme;
@@ -190,19 +160,18 @@
             const bg = document.getElementById('bg-animation');
             bg.innerHTML = '';
             
-            if (theme === 'spring') {
-                // شکوفه‌های بهاری
-                for (let i = 0; i < 20; i++) createParticle(bg, '🌸', 'fall', 10, 20);
-            } else if (theme === 'summer') {
-                // خورشید و ستاره
-                for (let i = 0; i < 20; i++) createParticle(bg, '☀️', 'float', 15, 30);
-            } else if (theme === 'autumn') {
-                // برگ‌های پاییزی
-                for (let i = 0; i < 20; i++) createParticle(bg, '🍂', 'fall', 10, 25);
-            } else if (theme === 'winter') {
-                // دانه‌های برف
-                for (let i = 0; i < 30; i++) createParticle(bg, '❄️', 'fall-slow', 10, 20);
-            }
+            if (theme === 'spring') { for (let i = 0; i < 20; i++) createParticle(bg, '🌸', 'fall', 10, 20); }
+            else if (theme === 'summer') { for (let i = 0; i < 20; i++) createParticle(bg, '☀️', 'float', 15, 30); }
+            else if (theme === 'autumn') { for (let i = 0; i < 20; i++) createParticle(bg, '🍂', 'fall', 10, 25); }
+            else if (theme === 'winter') { for (let i = 0; i < 30; i++) createParticle(bg, '❄️', 'fall-slow', 10, 20); }
+            else if (theme === 'nowruz') { for (let i = 0; i < 20; i++) createParticle(bg, '🐟', 'float', 10, 20); for (let i = 0; i < 10; i++) createParticle(bg, '🌸', 'fall', 10, 20); }
+            else if (theme === 'christmas') { for (let i = 0; i < 30; i++) createParticle(bg, '❄️', 'fall-slow', 10, 20); for (let i = 0; i < 5; i++) createParticle(bg, '🎅', 'float', 20, 30); }
+            else if (theme === 'halloween') { for (let i = 0; i < 15; i++) createParticle(bg, '🦇', 'fall', 15, 25); for (let i = 0; i < 5; i++) createParticle(bg, '🎃', 'float', 20, 30); }
+            else if (theme === 'yalda') { for (let i = 0; i < 30; i++) createParticle(bg, '✨', 'float', 10, 15); for (let i = 0; i < 5; i++) createParticle(bg, '🍉', 'fall', 20, 30); }
+            else if (theme === 'chaharshanbe') { for (let i = 0; i < 30; i++) createParticle(bg, '🎇', 'fall-up', 10, 20); }
+            else if (theme === 'sizdah') { for (let i = 0; i < 20; i++) createParticle(bg, '🐟', 'float', 10, 25); for (let i = 0; i < 10; i++) createParticle(bg, '💧', 'fall', 10, 20); }
+            else if (theme === 'eid') { for (let i = 0; i < 20; i++) createParticle(bg, '🌙', 'float', 15, 25); for (let i = 0; i < 20; i++) createParticle(bg, '✨', 'fall', 10, 15); }
+            else if (theme === 'mehregan') { for (let i = 0; i < 25; i++) createParticle(bg, '🍂', 'fall', 10, 25); for (let i = 0; i < 5; i++) createParticle(bg, '🍇', 'float', 15, 25); }
         }
 
         function createParticle(container, emoji, animType, minSize, maxSize) {
@@ -217,12 +186,12 @@
             container.appendChild(el);
         }
 
-        // استایل‌های انیمیشن در جاوا اسکریپت تزریق می‌شوند
         const style = document.createElement('style');
         style.innerHTML = `
             @keyframes fall { 0% { transform: translateY(-10vh) rotate(0deg); } 100% { transform: translateY(110vh) rotate(360deg); } }
             @keyframes fall-slow { 0% { transform: translateY(-10vh) translateX(0); } 100% { transform: translateY(110vh) translateX(50px); } }
             @keyframes float { 0% { transform: translateY(100vh) translateX(0); } 100% { transform: translateY(-10vh) translateX(50px); } }
+            @keyframes fall-up { 0% { transform: translateY(110vh); opacity: 1; } 100% { transform: translateY(-10vh); opacity: 0; } }
         `;
         document.head.appendChild(style);
 
@@ -312,14 +281,12 @@
         setInterval(() => {
             fetch('/api/state').then(res => res.json()).then(state => {
                 questions = state.questions;
-                applyTheme(state.theme); // آپدیت تم
+                applyTheme(state.theme); 
                 
-                // آپدیت تالار مشاهیر
                 if(state.hall_of_fame) {
                     document.getElementById('hall-of-fame-text').innerText = `${state.hall_of_fame.name} با ${state.hall_of_fame.score} امتیاز`;
                 }
 
-                // آپدیت چت
                 const chatBox = document.getElementById('chat-box');
                 chatBox.innerHTML = '';
                 state.messages.forEach(m => {
