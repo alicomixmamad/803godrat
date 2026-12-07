@@ -26,6 +26,15 @@
         .answer-row button { width: auto; padding: 10px 20px; font-size: 14px; border-radius: 8px; background: #4caf50; color: white; }
         .answer-row button:disabled { background: #555; cursor: not-allowed; transform: none; box-shadow: none; }
         .success-msg { color: #4caf50; font-size: 20px; display: none; }
+
+        /* استایل جدول رتبه‌بندی */
+        .leaderboard-item { display: flex; justify-content: space-between; align-items: center; background: #1e1e2f; padding: 15px; margin-bottom: 10px; border-radius: 12px; border: 1px solid #3a3a55; }
+        .leaderboard-item.gold { border-color: #ffd700; background: rgba(255, 215, 0, 0.1); }
+        .leaderboard-item.silver { border-color: #c0c0c0; background: rgba(192, 192, 192, 0.1); }
+        .leaderboard-item.bronze { border-color: #cd7f32; background: rgba(205, 127, 50, 0.1); }
+        .rank { font-size: 24px; font-weight: bold; width: 40px; text-align: center; }
+        .player-name { flex-grow: 1; font-size: 18px; margin-right: 15px; }
+        .player-score { font-size: 24px; font-weight: bold; color: #4facfe; }
     </style>
 </head>
 <body>
@@ -40,7 +49,7 @@
 
         <div id="waiting-section" class="hidden">
             <h2>خوش آمدی <span id="display-name" style="color:#4facfe;"></span>!</h2>
-            <p style="text-align: center; color: #aaa;">منتظر شروع بازی توسط ادمین باش...</p>
+            <p id="waiting-text" style="text-align: center; color: #aaa;">منتظر شروع بازی توسط ادمین باش...</p>
             <div id="players-container"></div>
         </div>
 
@@ -50,6 +59,12 @@
                 <div class="timer-box">⏱️ <span id="timer-display">0</span></div>
             </div>
             <div id="form-container"></div>
+        </div>
+
+        <!-- بخش نمایش نتایج نهایی -->
+        <div id="results-section" class="hidden">
+            <h2>🏆 جدول امتیازات</h2>
+            <div id="leaderboard-container"></div>
         </div>
     </div>
 
@@ -71,7 +86,7 @@
 
         function buildForm() {
             const container = document.getElementById('form-container');
-            if (container.children.length > 0) return; // اگر ساخته شده کاری نکن
+            if (container.children.length > 0) return;
             questions.forEach(q => {
                 container.innerHTML += `
                     <div class="answer-row">
@@ -114,17 +129,25 @@
                 if (state.status === 'playing') {
                     document.getElementById('waiting-section').classList.add('hidden');
                     document.getElementById('game-section').classList.remove('hidden');
-                    buildForm(); // ساخت فرم در لحظه شروع
+                    document.getElementById('results-section').classList.add('hidden');
+                    buildForm();
                 } else if (state.status === 'scoring') {
                     document.getElementById('game-section').classList.add('hidden');
+                    document.getElementById('results-section').classList.add('hidden');
                     document.getElementById('waiting-section').classList.remove('hidden');
-                    document.getElementById('waiting-section').querySelector('p').innerText = "زمان تمام شد! منتظر اعلام نتایج باشید.";
+                    document.getElementById('waiting-text').innerText = "زمان تمام شد! ادمین در حال بررسی پاسخ‌هاست...";
+                } else if (state.status === 'results') {
+                    document.getElementById('game-section').classList.add('hidden');
+                    document.getElementById('waiting-section').classList.add('hidden');
+                    document.getElementById('results-section').classList.remove('hidden');
+                    renderLeaderboard(state.players);
                 } else {
                     if (myId) document.getElementById('waiting-section').classList.remove('hidden');
                     document.getElementById('game-section').classList.add('hidden');
+                    document.getElementById('results-section').classList.add('hidden');
+                    document.getElementById('waiting-text').innerText = "منتظر شروع بازی توسط ادمین باش...";
                 }
                 
-                // آپدیت لیست بازیکنان در صفحه انتظار
                 const playersContainer = document.getElementById('players-container');
                 playersContainer.innerHTML = '';
                 state.players.forEach(p => {
@@ -132,6 +155,31 @@
                 });
             });
         }, 2000);
+
+        function renderLeaderboard(players) {
+            const container = document.getElementById('leaderboard-container');
+            container.innerHTML = '';
+            
+            // مرتب‌سازی بازیکنان بر اساس امتیاز (نزولی)
+            const sorted = [...players].sort((a, b) => b.score - a.score);
+            
+            sorted.forEach((p, index) => {
+                let rankClass = "";
+                let rankIcon = `${index + 1}`;
+                
+                if (index === 0) { rankClass = "gold"; rankIcon = "🥇"; }
+                else if (index === 1) { rankClass = "silver"; rankIcon = "🥈"; }
+                else if (index === 2) { rankClass = "bronze"; rankIcon = "🥉"; }
+
+                container.innerHTML += `
+                    <div class="leaderboard-item ${rankClass}">
+                        <div class="rank">${rankIcon}</div>
+                        <div class="player-name">${p.name}</div>
+                        <div class="player-score">${p.score}</div>
+                    </div>
+                `;
+            });
+        }
     </script>
 </body>
 </html>
