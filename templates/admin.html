@@ -58,12 +58,35 @@
         .btn-del-msg { background: #f44336; color: white; }
         .btn-mute { background: #ff9800; color: #12121c; }
         .btn-mute.muted { background: #4caf50; color: white; }
+
+        /* بخش انتخاب تم */
+        .theme-selector { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        .theme-btn { padding: 15px 25px; border-radius: 12px; border: 2px solid transparent; cursor: pointer; font-size: 16px; font-weight: bold; transition: 0.3s; flex: 1; text-align: center; }
+        .theme-btn:hover { transform: translateY(-3px); }
+        .theme-btn.active { border-color: #fff; box-shadow: 0 0 15px rgba(255,255,255,0.5); }
+        
+        .theme-spring { background: linear-gradient(135deg, #a8e6cf, #81c784); color: #1b5e20; }
+        .theme-summer { background: linear-gradient(135deg, #ffd54f, #ffb300); color: #3e2723; }
+        .theme-autumn { background: linear-gradient(135deg, #ff8a65, #d84315); color: #fff; }
+        .theme-winter { background: linear-gradient(135deg, #81d4fa, #4fc3f7); color: #01579b; }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>👑 پنل مدیریت</h1>
         
+        <!-- بخش انتخاب تم -->
+        <div class="section">
+            <h3 style="color: #ff9800;">🎨 انتخاب تم بازی (برای بازیکنان)</h3>
+            <p style="color:#aaa; font-size:14px; margin-bottom: 15px;">تم مورد نظر را انتخاب کنید تا صفحه بازیکنان بلافاصله تغییر کند.</p>
+            <div class="theme-selector" id="theme-selector">
+                <div class="theme-btn theme-spring" onclick="setTheme('spring', this)">🌸 بهار</div>
+                <div class="theme-btn theme-summer" onclick="setTheme('summer', this)">☀️ تابستان</div>
+                <div class="theme-btn theme-autumn" onclick="setTheme('autumn', this)">🍂 پاییز</div>
+                <div class="theme-btn theme-winter" onclick="setTheme('winter', this)">❄️ زمستان</div>
+            </div>
+        </div>
+
         <div class="section" id="start-section">
             <h3>تنظیمات دور جدید (دور <span id="current-round">1</span>)</h3>
             <label>حرف انتخابی:</label>
@@ -104,6 +127,7 @@
         let currentPlayers = [];
         let currentQuestions = [];
         let currentMuted = [];
+        let currentTheme = "";
         
         setInterval(() => {
             fetch('/api/state').then(res => res.json()).then(state => {
@@ -113,6 +137,14 @@
                 
                 document.getElementById('current-round').innerText = state.round;
                 
+                // آپدیت تم انتخاب شده
+                if(currentTheme !== state.theme) {
+                    currentTheme = state.theme;
+                    document.querySelectorAll('.theme-btn').forEach(el => el.classList.remove('active'));
+                    const btn = document.querySelector(`.theme-${state.theme}`);
+                    if(btn) btn.classList.add('active');
+                }
+
                 // مدیریت وضعیت صفحه‌ها
                 if (state.status === 'scoring') {
                     document.getElementById('scoring-section').style.display = 'block';
@@ -137,6 +169,15 @@
                 renderAdminChat(state.messages, state.muted_players);
             });
         }, 2000);
+
+        // تنظیم تم
+        function setTheme(theme, btnElement) {
+            document.querySelectorAll('.theme-btn').forEach(el => el.classList.remove('active'));
+            btnElement.classList.add('active');
+            const formData = new FormData();
+            formData.append('theme', theme);
+            fetch('/api/admin/set_theme', { method: 'POST', body: formData });
+        }
 
         function randomLetter() {
             fetch('/api/admin/random_letter', { method: 'POST' })
@@ -247,7 +288,6 @@
             }
         }
 
-        // بخش مدیریت چت
         function renderAdminChat(messages, muted) {
             const container = document.getElementById('chat-admin-container');
             if (!messages || messages.length === 0) {
