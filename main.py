@@ -18,8 +18,8 @@ game_state = {
     "players": {}, 
     "messages": [],
     "muted_players": [],
-    "theme": "spring", # تم پیش‌فرض
-    "hall_of_fame": {"name": "-", "score": 0} # رکورد تاریخی
+    "theme": "spring", 
+    "hall_of_fame": {"name": "-", "score": 0}
 }
 
 @app.get("/", response_class=HTMLResponse)
@@ -150,7 +150,6 @@ async def score_word(player_id: str = Form(...), question: str = Form(...), scor
 
 @app.post("/api/admin/finish_scoring")
 async def finish_scoring():
-    # آپدیت رکورد تاریخ (تالار مشاهیر)
     for p in game_state["players"].values():
         p["total_score"] += p["score"]
         if p["total_score"] > game_state["hall_of_fame"]["score"]:
