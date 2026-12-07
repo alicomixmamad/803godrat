@@ -8,7 +8,7 @@
     <style>
         * { box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; }
         body { background: radial-gradient(circle at top left, #2a2a40, #12121c); color: #fff; padding: 20px; margin: 0; }
-        .container { max-width: 1100px; margin: 0 auto; }
+        .container { max-width: 1200px; margin: 0 auto; }
         h1 { color: #ff9800; text-align: center; text-shadow: 0 0 15px rgba(255,152,0,0.4); margin-bottom: 30px; }
         .section { background: rgba(30, 30, 47, 0.7); backdrop-filter: blur(15px); padding: 30px; border-radius: 20px; margin-bottom: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.1); }
         label { display: block; margin: 10px 0 8px; color: #aaa; font-weight: bold; }
@@ -48,7 +48,6 @@
         .btn-submit { background: linear-gradient(135deg, #4caf50, #00e676); color: #12121c; margin-top: 20px; font-size: 20px; }
         .btn-next-round { background: linear-gradient(135deg, #2196f3, #00bcd4); color: #fff; margin-top: 15px; font-size: 20px; }
 
-        /* بخش مدیریت چت ادمین */
         .chat-admin-container { max-height: 300px; overflow-y: auto; background: rgba(0,0,0,0.2); border-radius: 12px; padding: 15px; margin-bottom: 20px; }
         .chat-admin-msg { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); }
         .chat-admin-msg:last-child { border-bottom: none; }
@@ -59,31 +58,49 @@
         .btn-mute { background: #ff9800; color: #12121c; }
         .btn-mute.muted { background: #4caf50; color: white; }
 
-        /* بخش انتخاب تم */
-        .theme-selector { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
-        .theme-btn { padding: 15px 25px; border-radius: 12px; border: 2px solid transparent; cursor: pointer; font-size: 16px; font-weight: bold; transition: 0.3s; flex: 1; text-align: center; }
-        .theme-btn:hover { transform: translateY(-3px); }
-        .theme-btn.active { border-color: #fff; box-shadow: 0 0 15px rgba(255,255,255,0.5); }
+        /* استایل 13 دکمه تم */
+        .theme-selector { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-bottom: 20px; }
+        .theme-btn { padding: 12px 10px; border-radius: 12px; border: 2px solid transparent; cursor: pointer; font-size: 14px; font-weight: bold; transition: 0.3s; text-align: center; }
+        .theme-btn:hover { transform: translateY(-3px); box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        .theme-btn.active { border-color: #fff; box-shadow: 0 0 15px rgba(255,255,255,0.5); transform: scale(1.05); }
         
         .theme-spring { background: linear-gradient(135deg, #a8e6cf, #81c784); color: #1b5e20; }
         .theme-summer { background: linear-gradient(135deg, #ffd54f, #ffb300); color: #3e2723; }
         .theme-autumn { background: linear-gradient(135deg, #ff8a65, #d84315); color: #fff; }
         .theme-winter { background: linear-gradient(135deg, #81d4fa, #4fc3f7); color: #01579b; }
+        
+        .theme-nowruz { background: linear-gradient(135deg, #81c784, #fff59d); color: #1b5e20; }
+        .theme-christmas { background: linear-gradient(135deg, #b71c1c, #1b5e20); color: #fff; }
+        .theme-halloween { background: linear-gradient(135deg, #212121, #4a148c); color: #ff9800; }
+        .theme-yalda { background: linear-gradient(135deg, #1a237e, #b71c1c); color: #fff; }
+        .theme-chaharshanbe { background: linear-gradient(135deg, #ff5722, #ffc107); color: #bf360c; }
+        .theme-sizdah { background: linear-gradient(135deg, #4fc3f7, #aed581); color: #01579b; }
+        .theme-eid { background: linear-gradient(135deg, #009688, #ffd700); color: #004d40; }
+        .theme-mehregan { background: linear-gradient(135deg, #bf360c, #ffb300); color: #fff; }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>👑 پنل مدیریت</h1>
         
-        <!-- بخش انتخاب تم -->
+        <!-- بخش انتخاب تم (همیشه فعال) -->
         <div class="section">
             <h3 style="color: #ff9800;">🎨 انتخاب تم بازی (برای بازیکنان)</h3>
-            <p style="color:#aaa; font-size:14px; margin-bottom: 15px;">تم مورد نظر را انتخاب کنید تا صفحه بازیکنان بلافاصله تغییر کند.</p>
+            <p style="color:#aaa; font-size:14px; margin-bottom: 15px;">روی هر دکمه کلیک کنید تا تم بازیکنان بلافاصله تغییر کند.</p>
             <div class="theme-selector" id="theme-selector">
                 <div class="theme-btn theme-spring" onclick="setTheme('spring', this)">🌸 بهار</div>
                 <div class="theme-btn theme-summer" onclick="setTheme('summer', this)">☀️ تابستان</div>
                 <div class="theme-btn theme-autumn" onclick="setTheme('autumn', this)">🍂 پاییز</div>
                 <div class="theme-btn theme-winter" onclick="setTheme('winter', this)">❄️ زمستان</div>
+                
+                <div class="theme-btn theme-nowruz" onclick="setTheme('nowruz', this)">🐟 عید نوروز</div>
+                <div class="theme-btn theme-christmas" onclick="setTheme('christmas', this)">🎅 کریسمس</div>
+                <div class="theme-btn theme-halloween" onclick="setTheme('halloween', this)">🎃 هالووین</div>
+                <div class="theme-btn theme-yalda" onclick="setTheme('yalda', this)">🍉 شب یلدا</div>
+                <div class="theme-btn theme-chaharshanbe" onclick="setTheme('chaharshanbe', this)">🔥 چهارشنبه‌سوری</div>
+                <div class="theme-btn theme-sizdah" onclick="setTheme('sizdah', this)">🐟 سیزده‌بدر</div>
+                <div class="theme-btn theme-eid" onclick="setTheme('eid', this)">🌙 عید فطر/قربان</div>
+                <div class="theme-btn theme-mehregan" onclick="setTheme('mehregan', this)">🍇 جشن مهرگان</div>
             </div>
         </div>
 
@@ -106,7 +123,6 @@
             <button class="btn-primary btn-submit" onclick="finishScoring()">پایان امتیازدهی و نمایش جدول رتبه‌ها</button>
         </div>
 
-        <!-- بخش مدیریت چت (همیشه فعال است) -->
         <div class="section">
             <h3 style="color: #ff9800;">💬 مدیریت چت</h3>
             <div class="chat-admin-container" id="chat-admin-container">
@@ -137,7 +153,7 @@
                 
                 document.getElementById('current-round').innerText = state.round;
                 
-                // آپدیت تم انتخاب شده
+                // آپدیت دکمه تم فعال
                 if(currentTheme !== state.theme) {
                     currentTheme = state.theme;
                     document.querySelectorAll('.theme-btn').forEach(el => el.classList.remove('active'));
@@ -170,7 +186,6 @@
             });
         }, 2000);
 
-        // تنظیم تم
         function setTheme(theme, btnElement) {
             document.querySelectorAll('.theme-btn').forEach(el => el.classList.remove('active'));
             btnElement.classList.add('active');
